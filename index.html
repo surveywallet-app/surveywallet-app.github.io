@@ -125,16 +125,16 @@
         <div class="games-grid" id="games-list">
           <div class="game-card">
             <div class="game-icon">🎯</div>
-            <div class="game-title">لعبة 1 (قريباً)</div>
+            <div class="game-title">لعبة 1</div>
             <div class="game-reward">+50 نقطة</div>
-            <button type="button" class="game-btn" onclick="alert('سيتم تفعيل هذه اللعبة قريباً!')">العب الآن</button>
+            <button type="button" class="game-btn" onclick="playGameReward('لعبة 1', 50)">العب الآن</button>
           </div>
 
           <div class="game-card">
             <div class="game-icon">🧩</div>
-            <div class="game-title">لعبة 2 (قريباً)</div>
+            <div class="game-title">لعبة 2</div>
             <div class="game-reward">+100 نقطة</div>
-            <button type="button" class="game-btn" onclick="alert('سيتم تفعيل هذه اللعبة قريباً!')">العب الآن</button>
+            <button type="button" class="game-btn" onclick="playGameReward('لعبة 2', 100)">العب الآن</button>
           </div>
         </div>
       </div>
@@ -492,6 +492,19 @@
       }
 
       await refreshUserData(currentUser);
+    };
+
+    window.playGameReward = async function(gameTitle, rewardPoints) {
+      if (!currentUser) {
+        document.getElementById("authModal").style.display = "flex";
+        return;
+      }
+
+      const pts = Number(rewardPoints);
+      if (!Number.isFinite(pts) || pts <= 0) return;
+
+      await window.addEarnedPoints(pts);
+      alert(`مبروك! أُضيفت ${pts} نقطة إلى رصيدك من ${gameTitle}.`);
     };
 
     window.swSubmitWithdraw = async function() {
