@@ -58,13 +58,13 @@
   <!-- نافذة تسجيل الدخول / إنشاء الحساب -->
   <div class="auth-modal" id="authModal">
     <div class="auth-box">
-      <button type="button" class="auth-close" onclick="closeAuthModal()">إغلاق</button>
+      <button type="button" class="auth-close" id="authCloseBtn">إغلاق</button>
       <h3 style="margin:0 0 6px; color:#0f172a;">حساب Survey Wallet</h3>
       <p style="margin:0 0 14px; font-size:13px; color:#64748b;">سجّل دخولك أو أنشئ حساباً لحفظ رصيدك والإحالات وطلبات السحب.</p>
 
       <div class="auth-switch">
-        <button type="button" id="authModeLogin" class="active" onclick="setAuthMode('login')">تسجيل الدخول</button>
-        <button type="button" id="authModeRegister" onclick="setAuthMode('register')">إنشاء حساب</button>
+        <button type="button" id="authModeLogin" class="active">تسجيل الدخول</button>
+        <button type="button" id="authModeRegister">إنشاء حساب</button>
       </div>
 
       <label class="form-label" for="authEmailInput">البريد الإلكتروني</label>
@@ -73,7 +73,7 @@
       <label class="form-label" for="authPasswordInput">كلمة المرور</label>
       <input type="password" id="authPasswordInput" class="form-input" placeholder="6 أحرف أو أكثر">
 
-      <button type="button" class="btn" id="authSubmitBtn" onclick="submitAuthForm()">دخول</button>
+      <button type="button" class="btn" id="authSubmitBtn">دخول</button>
       <div class="auth-error" id="authErrorMsg"></div>
     </div>
   </div>
@@ -95,7 +95,7 @@
         <div style="font-size:13px; color:#16a34a; font-weight:bold;">
           1000 نقطة = $1.00
         </div>
-        <button type="button" class="btn-sm" id="accountBtn" onclick="openAuthModal()">تسجيل الدخول</button>
+        <button type="button" class="btn-sm" id="accountBtn">تسجيل الدخول</button>
       </div>
     </div>
 
@@ -117,7 +117,7 @@
         </p>
         <div class="ref-box">
           <input type="text" class="ref-input" id="refLink" value="https://surveywallet-app.github.io/?ref=guest" readonly>
-          <button type="button" class="ref-copy-btn" onclick="copyRef()">نسخ</button>
+          <button type="button" class="ref-copy-btn" id="copyRefBtn">نسخ</button>
         </div>
         <div style="font-size:13px; color:#16a34a; margin-top:8px; font-weight:bold;" id="referralStatsText">
           عدد الأصدقاء المدعوين: 0 | أرباح الإحالة (10%): 0 نقطة
@@ -170,7 +170,7 @@
         <label class="form-label" for="withdrawAccount">بيانات حساب الاستلام (الإيميل أو عنوان المحفظة):</label>
         <input type="text" class="form-input" id="withdrawAccount" placeholder="مثال: yourname@email.com أو عنوان USDT">
 
-        <button type="button" class="btn" id="withdrawBtn" onclick="submitWithdraw()">إرسال طلب السحب</button>
+        <button type="button" class="btn" id="withdrawBtn">إرسال طلب السحب</button>
       </div>
 
       <div class="card">
@@ -192,93 +192,96 @@
 
   <!-- شريط التنقل السفلي (3 صفحات) -->
   <nav class="bottom-nav">
-    <button type="button" class="nav-item active" id="tab-surveys" onclick="switchTab('surveys')">
+    <button type="button" class="nav-item active" id="tab-surveys">
       <span class="nav-icon">📋</span>
       الاستطلاعات
     </button>
-    <button type="button" class="nav-item" id="tab-games" onclick="switchTab('games')">
+    <button type="button" class="nav-item" id="tab-games">
       <span class="nav-icon">🎮</span>
       الألعاب
     </button>
-    <button type="button" class="nav-item" id="tab-withdraw" onclick="switchTab('withdraw')">
+    <button type="button" class="nav-item" id="tab-withdraw">
       <span class="nav-icon">💸</span>
       السحب
     </button>
   </nav>
 
   <script>
+    window.__authMode = "login";
     window.__isLoggedIn = false;
 
-    function openAuthModal() {
-      if (window.__isLoggedIn && typeof window.__logoutUser === "function") {
-        window.__logoutUser();
-        return;
-      }
-      const modal = document.getElementById("authModal");
-      if (modal) {
-        modal.style.display = "flex";
-      }
-    }
+    function applyAuthModeUI(mode) {
+      window.__authMode = mode;
+      const loginTab = document.getElementById("authModeLogin");
+      const regTab = document.getElementById("authModeRegister");
+      const submitBtn = document.getElementById("authSubmitBtn");
+      const errEl = document.getElementById("authErrorMsg");
 
-    function closeAuthModal() {
-      const modal = document.getElementById("authModal");
-      if (modal) {
-        modal.style.display = "none";
-      }
-    }
-
-    function setAuthMode(mode) {
-      if (typeof window.__setAuthMode === "function") {
-        window.__setAuthMode(mode);
-      }
-    }
-
-    function submitAuthForm() {
-      if (typeof window.__submitAuthForm === "function") {
-        window.__submitAuthForm();
-      } else {
-        const errEl = document.getElementById("authErrorMsg");
-        if (errEl) errEl.textContent = "جاري تحميل خدمة تسجيل الدخول، حاول مرة أخرى بعد ثانية.";
-      }
-    }
-
-    function submitWithdraw() {
-      if (typeof window.__submitWithdraw === "function") {
-        window.__submitWithdraw();
-      } else {
-        alert("جاري تحميل الخدمة، يرجى المحاولة بعد قليل.");
-      }
-    }
-
-    function copyRef() {
-      const copyText = document.getElementById("refLink");
-      copyText.select();
-      copyText.setSelectionRange(0, 99999);
-      navigator.clipboard.writeText(copyText.value);
-      alert("تم نسخ رابط الإحالة بنجاح! شاركه مع أصدقائك.");
+      if (errEl) errEl.textContent = "";
+      if (loginTab) loginTab.classList.toggle("active", mode === "login");
+      if (regTab) regTab.classList.toggle("active", mode === "register");
+      if (submitBtn) submitBtn.textContent = mode === "login" ? "دخول" : "إنشاء حساب";
     }
 
     function switchTab(tab) {
-      const tabs = ['surveys', 'games', 'withdraw'];
+      const tabs = ["surveys", "games", "withdraw"];
       tabs.forEach(item => {
-        document.getElementById('section-' + item).style.display = (item === tab) ? 'block' : 'none';
-        const navBtn = document.getElementById('tab-' + item);
-        if (item === tab) {
-          navBtn.classList.add('active');
-        } else {
-          navBtn.classList.remove('active');
-        }
+        const sec = document.getElementById("section-" + item);
+        const navBtn = document.getElementById("tab-" + item);
+        if (sec) sec.style.display = (item === tab) ? "block" : "none";
+        if (navBtn) navBtn.classList.toggle("active", item === tab);
       });
     }
-  </script>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-    import {
+    document.addEventListener("DOMContentLoaded", function() {
+      const accountBtn = document.getElementById("accountBtn");
+      const authCloseBtn = document.getElementById("authCloseBtn");
+      const loginTab = document.getElementById("authModeLogin");
+      const regTab = document.getElementById("authModeRegister");
+      const submitBtn = document.getElementById("authSubmitBtn");
+      const withdrawBtn = document.getElementById("withdrawBtn");
+      const copyRefBtn = document.getElementById("copyRefBtn");
+      const modal = document.getElementById("authModal");
+
+      if (accountBtn) {
+        accountBtn.addEventListener("click", function() {
+          if (window.__isLoggedIn && typeof window.__logoutUser === "function") {
+            window.__logoutUser();
+          } else if (modal) {
+            applyAuthModeUI("login");
+            modal.style.display = "flex";
+          }
+        });
+      }
+
+      if (authCloseBtn && modal) {
+        authCloseBtn.addEventListener("click", function() {
+          modal.style.display = "none";
+        });
+      }
+
+      if (loginTab) {
+        loginTab.addEventListener("click", function() {
+          applyAuthModeUI("login");
+        });
+      }
+
+      if (regTab) {
+        regTab.addEventListener("click", function() {
+          applyAuthModeUI("register");
+        });
+      }
+
+      if (submitBtn) {
+        submitBtn.addEventListener("click", function() {
+          if (typeof window.__submitAuthForm === "function") {
+            window.__submitAuthForm();
+          } else {
+            const errEl = document.getElementById("authErrorMsg");
+            if (errEl) errEl.textContent = "جاري تحميل خدمة الحسابات، انتظر ثانية ثم جرّب مرة أخرى.";
+          }
+        });
+      }
+
+      if (withdrawBtn) {
+        withdrawBtn.addEventListener("
