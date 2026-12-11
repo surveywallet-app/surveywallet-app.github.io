@@ -45,4 +45,488 @@
 
     /* شريط التنقل السفلي */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; border-top: 1px solid #e2e8f0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1000; }
-    .nav-item { flex: 1; text-align: center; padding: 10px
+    .nav-item { flex: 1; text-align: center; padding: 10px 0; cursor: pointer; color: #64748b; font-size: 13px; font-weight: bold; border: none; background: none; }
+    .nav-item.active { color: #1d4ed8; border-top: 3px solid #1d4ed8; background: #eff6ff; }
+    .nav-icon { display: block; font-size: 20px; margin-bottom: 2px; }
+
+    footer { text-align: center; padding: 20px; font-size: 13px; color: #64748b; }
+    footer a { color: #1d4ed8; text-decoration: none; margin: 0 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- نافذة تسجيل الدخول / إنشاء الحساب -->
+  <div class="auth-modal" id="authModal">
+    <div class="auth-box">
+      <button type="button" class="auth-close" onclick="closeAuthModal()">إغلاق</button>
+      <h3 style="margin:0 0 6px; color:#0f172a;">حساب Survey Wallet</h3>
+      <p style="margin:0 0 14px; font-size:13px; color:#64748b;">سجّل دخولك أو أنشئ حساباً لحفظ رصيدك والإحالات وطلبات السحب.</p>
+
+      <div class="auth-switch">
+        <button type="button" id="authModeLogin" class="active" onclick="setAuthMode('login')">تسجيل الدخول</button>
+        <button type="button" id="authModeRegister" onclick="setAuthMode('register')">إنشاء حساب</button>
+      </div>
+
+      <label class="form-label" for="authEmailInput">البريد الإلكتروني</label>
+      <input type="email" id="authEmailInput" class="form-input" placeholder="example@email.com">
+
+      <label class="form-label" for="authPasswordInput">كلمة المرور</label>
+      <input type="password" id="authPasswordInput" class="form-input" placeholder="6 أحرف أو أكثر">
+
+      <button type="button" class="btn" id="authSubmitBtn" onclick="submitAuthForm()">دخول</button>
+      <div class="auth-error" id="authErrorMsg"></div>
+    </div>
+  </div>
+
+  <header>
+    <h1>Survey Wallet</h1>
+    <p>أكمل الاستطلاعات والعب واجمع النقاط واستبدلها بمكافآت</p>
+  </header>
+
+  <div class="container">
+    <!-- بطاقة الرصيد (ثابتة في الأعلى في كل الصفحات) -->
+    <div class="card balance-box">
+      <div>
+        <div style="font-size:14px; color:#64748b;">رصيدك الحالي</div>
+        <div class="points" id="balancePointsText">0 نقطة</div>
+        <div style="font-size:12px; color:#64748b; margin-top:4px;" id="accountStatusText">وضع الضيف</div>
+      </div>
+      <div style="text-align:left;">
+        <div style="font-size:13px; color:#16a34a; font-weight:bold;">
+          1000 نقطة = $1.00
+        </div>
+        <button type="button" class="btn-sm" id="accountBtn" onclick="openAuthModal()">تسجيل الدخول</button>
+      </div>
+    </div>
+
+    <!-- ================= الصفحة 1: الاستطلاعات ================= -->
+    <div id="section-surveys" style="display: block;">
+      <div class="card">
+        <h3 style="margin-top:0;">الاستطلاعات المتاحة</h3>
+        <div class="survey-area" id="offerwall-container">
+          <!-- سيتم وضع رابط CPX Research هنا فور التفعيل -->
+          <p><strong>جاري تجهيز بوابة الاستطلاعات...</strong></p>
+          <p style="font-size:13px;">ستظهر هنا استطلاعات CPX Research فور تفعيل حساب الناشر.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= الصفحة 2: الألعاب ================= -->
+    <div id="section-games" style="display: none;">
+      <div class="card">
+        <h3 style="margin-top:0; color:#0f172a;">🎮 قسم الألعاب والمكافآت</h3>
+        <p style="font-size:14px; color:#475569; margin-top:0;">
+          العب الألعاب المصغّرة واجمع نقاطاً إضافية تُضاف مباشرة إلى محفظتك!
+        </p>
+
+        <!-- ضع ألعابك أو روابط الألعاب هنا مستقبلاً -->
+        <div class="games-grid" id="games-list">
+          <div class="game-card">
+            <div class="game-icon">🎯</div>
+            <div class="game-title">لعبة 1 (قريباً)</div>
+            <div class="game-reward">+50 نقطة</div>
+            <button type="button" class="game-btn" onclick="alert('سيتم تفعيل هذه اللعبة قريباً!')">العب الآن</button>
+          </div>
+
+          <div class="game-card">
+            <div class="game-icon">🧩</div>
+            <div class="game-title">لعبة 2 (قريباً)</div>
+            <div class="game-reward">+100 نقطة</div>
+            <button type="button" class="game-btn" onclick="alert('سيتم تفعيل هذه اللعبة قريباً!')">العب الآن</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= الصفحة 3: السحب والإحالة ================= -->
+    <div id="section-withdraw" style="display: none;">
+      <div class="card">
+        <h3 style="margin-top:0; color:#0f172a;">💸 سحب الأرباح</h3>
+        <p style="font-size:14px; color:#475569; margin-top:0;">
+          الحد الأدنى للسحب هو <strong>10000 نقطة ($10.00)</strong>. تتم مراجعة الطلبات وتنفيذها خلال 24 - 48 ساعة.
+        </p>
+
+        <label class="form-label" for="withdrawMethod">اختر وسيلة السحب:</label>
+        <select class="form-input" id="withdrawMethod">
+          <option value="paypal">PayPal ($10.00 - 10000 نقطة)</option>
+          <option value="usdt">USDT - TRC20 / BEP20 ($10.00 - 10000 نقطة)</option>
+          <option value="giftcard">بطاقات هدايا Google Play / Amazon ($10.00)</option>
+        </select>
+
+        <label class="form-label" for="withdrawAccount">بيانات حساب الاستلام (الإيميل أو عنوان المحفظة):</label>
+        <input type="text" class="form-input" id="withdrawAccount" placeholder="مثال: yourname@email.com أو عنوان USDT">
+
+        <button type="button" class="btn" id="withdrawBtn" onclick="submitWithdraw()">إرسال طلب السحب</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0; color:#0f172a;">🎁 ادعُ أصدقاءك واربح 10%</h3>
+        <p style="font-size:14px; color:#475569; margin-top:0;">
+          شارك رابط الدعوة الخاص بك مع أصدقائك، واحصل على عمولة <strong>10%</strong> من النقاط التي يكسبونها عند إكمال الاستطلاعات دون أي خصم من رصيدهم!
+        </p>
+        <div class="ref-box">
+          <input type="text" class="ref-input" id="refLink" value="https://surveywallet-app.github.io/?ref=guest" readonly>
+          <button type="button" class="ref-copy-btn" onclick="copyRef()">نسخ</button>
+        </div>
+        <div style="font-size:13px; color:#16a34a; margin-top:8px; font-weight:bold;" id="referralStatsText">
+          عدد الأصدقاء المدعوين: 0 | أرباح الإحالة (10%): 0 نقطة
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-top:0; color:#0f172a;">سجل طلبات السحب</h4>
+        <div id="withdrawHistoryBox">
+          <p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">
+            لا توجد طلبات سحب سابقة حتى الآن.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <a href="privacy.html">سياسة الخصوصية وشروط الاستخدام</a> |
+    <a href="mailto:surveywallet.app@gmail.com">تواصل معنا</a>
+    <p>© 2026 Survey Wallet. جميع الحقوق محفوظة.</p>
+  </footer>
+
+  <!-- شريط التنقل السفلي (3 صفحات) -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" id="tab-surveys" onclick="switchTab('surveys')">
+      <span class="nav-icon">📋</span>
+      الاستطلاعات
+    </button>
+    <button type="button" class="nav-item" id="tab-games" onclick="switchTab('games')">
+      <span class="nav-icon">🎮</span>
+      الألعاب
+    </button>
+    <button type="button" class="nav-item" id="tab-withdraw" onclick="switchTab('withdraw')">
+      <span class="nav-icon">💸</span>
+      السحب والإحالة
+    </button>
+  </nav>
+
+  <script>
+    var authMode = "login";
+
+    function openAuthModal() {
+      if (window.swIsLoggedIn && typeof window.swLogout === "function") {
+        window.swLogout();
+        return;
+      }
+      var modal = document.getElementById("authModal");
+      if (modal) modal.style.display = "flex";
+    }
+
+    function closeAuthModal() {
+      var modal = document.getElementById("authModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      var loginBtn = document.getElementById("authModeLogin");
+      var regBtn = document.getElementById("authModeRegister");
+      var submitBtn = document.getElementById("authSubmitBtn");
+      var errEl = document.getElementById("authErrorMsg");
+
+      if (errEl) errEl.textContent = "";
+      if (loginBtn) loginBtn.className = (mode === "login") ? "active" : "";
+      if (regBtn) regBtn.className = (mode === "register") ? "active" : "";
+      if (submitBtn) submitBtn.textContent = (mode === "login") ? "دخول" : "إنشاء حساب";
+    }
+
+    function submitAuthForm() {
+      if (typeof window.swSubmitAuth === "function") {
+        window.swSubmitAuth(authMode);
+      } else {
+        var errEl = document.getElementById("authErrorMsg");
+        if (errEl) errEl.textContent = "جاري تحميل خدمة الحسابات، حاول مرة أخرى خلال ثانية.";
+      }
+    }
+
+    function submitWithdraw() {
+      if (typeof window.swSubmitWithdraw === "function") {
+        window.swSubmitWithdraw();
+      }
+    }
+
+    function copyRef() {
+      var copyText = document.getElementById("refLink");
+      if (!copyText) return;
+      copyText.select();
+      copyText.setSelectionRange(0, 99999);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(copyText.value);
+      }
+      alert("تم نسخ رابط الإحالة بنجاح! شاركه مع أصدقائك.");
+    }
+
+    function switchTab(tab) {
+      var tabs = ["surveys", "games", "withdraw"];
+      for (var i = 0; i < tabs.length; i++) {
+        var item = tabs[i];
+        var sec = document.getElementById("section-" + item);
+        var navBtn = document.getElementById("tab-" + item);
+        if (sec) sec.style.display = (item === tab) ? "block" : "none";
+        if (navBtn) navBtn.className = (item === tab) ? "nav-item active" : "nav-item";
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      addDoc,
+      query,
+      where,
+      getDocs,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBOCBrAQBfQ_YvOn9BCnc3e2ZR4EbO4X-I",
+      authDomain: "survey-wallet-app.firebaseapp.com",
+      projectId: "survey-wallet-app",
+      storageBucket: "survey-wallet-app.firebasestorage.app",
+      messagingSenderId: "221902205021",
+      appId: "1:221902205021:web:38563f320e2886ddb75db4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const MIN_WITHDRAW = 10000;
+    const REF_COMMISSION = 0.10;
+
+    let currentUser = null;
+    let currentProfile = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const refFromUrl = (urlParams.get("ref") || "").trim();
+
+    window.swLogout = async function() {
+      await signOut(auth);
+    };
+
+    window.swSubmitAuth = async function(mode) {
+      const email = document.getElementById("authEmailInput").value.trim();
+      const password = document.getElementById("authPasswordInput").value;
+      const errEl = document.getElementById("authErrorMsg");
+      const btn = document.getElementById("authSubmitBtn");
+
+      errEl.textContent = "";
+      if (!email || !password) {
+        errEl.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور.";
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        if (mode === "register") {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const uid = cred.user.uid;
+          const validRef = refFromUrl && refFromUrl !== uid && refFromUrl !== "guest" ? refFromUrl : null;
+
+          await setDoc(doc(db, "users", uid), {
+            email,
+            points: 0,
+            referralCode: uid,
+            referredBy: validRef,
+            referredCount: 0,
+            referralEarnings: 0,
+            createdAt: serverTimestamp()
+          });
+
+          if (validRef) {
+            const refSnap = await getDoc(doc(db, "users", validRef));
+            if (refSnap.exists()) {
+              await updateDoc(doc(db, "users", validRef), {
+                referredCount: increment(1)
+              });
+            }
+          }
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+
+        document.getElementById("authModal").style.display = "none";
+      } catch (e) {
+        errEl.textContent = "تعذر إتمام العملية: " + (e.message || "");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function refreshUserData(user) {
+      const userDocRef = doc(db, "users", user.uid);
+      let snap = await getDoc(userDocRef);
+
+      if (!snap.exists()) {
+        await setDoc(userDocRef, {
+          email: user.email,
+          points: 0,
+          referralCode: user.uid,
+          referredBy: null,
+          referredCount: 0,
+          referralEarnings: 0,
+          createdAt: serverTimestamp()
+        });
+        snap = await getDoc(userDocRef);
+      }
+
+      currentProfile = snap.data();
+      const pts = Number(currentProfile.points || 0);
+      const refCount = Number(currentProfile.referredCount || 0);
+      const refEarnings = Number(currentProfile.referralEarnings || 0);
+
+      document.getElementById("balancePointsText").textContent = `${pts.toLocaleString()} نقطة`;
+      document.getElementById("accountStatusText").textContent = user.email;
+      document.getElementById("accountBtn").textContent = "تسجيل الخروج";
+      document.getElementById("refLink").value = `https://surveywallet-app.github.io/?ref=${user.uid}`;
+      document.getElementById("referralStatsText").textContent =
+        `عدد الأصدقاء المدعوين: ${refCount} | أرباح الإحالة (10%): ${refEarnings.toLocaleString()} نقطة`;
+
+      await loadWithdrawals(user.uid);
+    }
+
+    function setGuestState() {
+      document.getElementById("balancePointsText").textContent = "0 نقطة";
+      document.getElementById("accountStatusText").textContent = "وضع الضيف";
+      document.getElementById("accountBtn").textContent = "تسجيل الدخول";
+      document.getElementById("refLink").value = "https://surveywallet-app.github.io/?ref=guest";
+      document.getElementById("referralStatsText").textContent =
+        "عدد الأصدقاء المدعوين: 0 | أرباح الإحالة (10%): 0 نقطة";
+      document.getElementById("withdrawHistoryBox").innerHTML =
+        `<p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">لا توجد طلبات سحب سابقة حتى الآن.</p>`;
+    }
+
+    window.addEarnedPoints = async function(pointsAmount) {
+      const amount = Number(pointsAmount);
+      if (!currentUser || !Number.isFinite(amount) || amount <= 0) return;
+
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        points: increment(amount)
+      });
+
+      if (currentProfile?.referredBy) {
+        const commission = Math.floor(amount * REF_COMMISSION);
+        if (commission > 0) {
+          const refDocRef = doc(db, "users", currentProfile.referredBy);
+          const refSnap = await getDoc(refDocRef);
+          if (refSnap.exists()) {
+            await updateDoc(refDocRef, {
+              points: increment(commission),
+              referralEarnings: increment(commission)
+            });
+          }
+        }
+      }
+
+      await refreshUserData(currentUser);
+    };
+
+    window.swSubmitWithdraw = async function() {
+      if (!currentUser) {
+        document.getElementById("authModal").style.display = "flex";
+        return;
+      }
+
+      const method = document.getElementById("withdrawMethod").value;
+      const account = document.getElementById("withdrawAccount").value.trim();
+      const btn = document.getElementById("withdrawBtn");
+
+      if (!account) {
+        alert("يرجى إدخال بيانات حساب الاستلام أولاً.");
+        return;
+      }
+
+      const pts = Number(currentProfile?.points || 0);
+      if (pts < MIN_WITHDRAW) {
+        alert("رصيدك الحالي أقل من الحد الأدنى للسحب (10000 نقطة = $10.00).");
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        await addDoc(collection(db, "withdrawals"), {
+          userId: currentUser.uid,
+          email: currentUser.email,
+          method,
+          account,
+          points: MIN_WITHDRAW,
+          amountUsd: 10,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+
+        await updateDoc(doc(db, "users", currentUser.uid), {
+          points: increment(-MIN_WITHDRAW)
+        });
+
+        document.getElementById("withdrawAccount").value = "";
+        alert("تم إرسال طلب السحب بنجاح! ستتم مراجعته خلال 24 - 48 ساعة.");
+        await refreshUserData(currentUser);
+      } catch (e) {
+        alert("حدث خطأ أثناء إرسال طلب السحب.");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function loadWithdrawals(uid) {
+      const box = document.getElementById("withdrawHistoryBox");
+      try {
+        const q = query(collection(db, "withdrawals"), where("userId", "==", uid));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          box.innerHTML = `<p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">لا توجد طلبات سحب سابقة حتى الآن.</p>`;
+          return;
+        }
+        const rows = [];
+        snap.forEach((docItem) => {
+          const d = docItem.data();
+          const st = d.status === "approved" ? "مقبول" : d.status === "rejected" ? "مرفوض" : "قيد المراجعة";
+          rows.push(`
+            <div class="withdraw-row">
+              <div><strong>الوسيلة:</strong> ${d.method.toUpperCase()} — <strong>المبلغ:</strong> $${Number(d.amountUsd || 10).toFixed(2)}</div>
+              <div style="color:#475569; margin-top:4px;"><strong>الحساب:</strong> ${d.account} | <strong>الحالة:</strong> ${st}</div>
+            </div>
+          `);
+        });
+        box.innerHTML = rows.join("");
+      } catch (e) {
+        box.innerHTML = `<p style="font-size:13px; color:#dc2626; margin-bottom:0; text-align:center;">تعذر تحميل سجل طلبات السحب.</p>`;
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      window.swIsLoggedIn = Boolean(user);
+      if (user) {
+        document.getElementById("authModal").style.display = "none";
+        await refreshUserData(user);
+      } else {
+        currentProfile = null;
+        setGuestState();
+      }
+    });
+  </script>
+
+</body>
+</html>
