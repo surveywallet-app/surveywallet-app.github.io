@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Survey Wallet - اربح من الاستطلاعات والألعاب</title>
+  <title>Survey Wallet - اربح من الاستطلاعات والألعاب والإعلانات</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#1d4ed8">
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f3f6fa; color: #1e293b; padding-bottom: 80px; }
+    body { margin: 0; background: #f3f6fa; color: #1e293b; padding-bottom: 84px; }
     header { background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff; padding: 20px; text-align: center; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
     header h1 { margin: 0; font-size: 24px; }
     header p { margin: 5px 0 0; font-size: 14px; opacity: 0.9; }
@@ -27,14 +27,17 @@
     .ref-copy-btn { background: #0f172a; color: #fff; border: none; padding: 0 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .form-label { display: block; font-size: 13px; font-weight: bold; color: #475569; margin: 12px 0 6px; }
 
-    /* تنسيق بطاقات الألعاب */
+    /* تنسيق بطاقات الألعاب والإعلانات */
     .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
-    .game-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; text-align: center; background: #f8fafc; }
+    .game-card, .ad-box { border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; text-align: center; background: #f8fafc; }
     .game-icon { font-size: 32px; margin-bottom: 8px; }
     .game-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; color: #0f172a; }
-    .game-reward { font-size: 12px; color: #16a34a; font-weight: bold; margin-bottom: 10px; }
-    .game-btn { background: #7c3aed; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; }
-    .game-btn:hover { background: #6d28d9; }
+    .game-note { font-size: 12px; color: #64748b; margin-bottom: 10px; }
+    .game-btn { background: #64748b; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; }
+    .game-btn:hover { background: #475569; }
+    .ad-box { text-align: center; padding: 20px 15px; }
+    .ad-btn { background: #0f766e; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
+    .ad-btn:hover { background: #115e59; }
 
     /* نافذة الدخول / التسجيل */
     .auth-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 2000; }
@@ -48,9 +51,9 @@
 
     /* شريط التنقل السفلي */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; border-top: 1px solid #e2e8f0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1000; }
-    .nav-item { flex: 1; text-align: center; padding: 10px 0; cursor: pointer; color: #64748b; font-size: 13px; font-weight: bold; border: none; background: none; }
+    .nav-item { flex: 1; text-align: center; padding: 10px 2px; cursor: pointer; color: #64748b; font-size: 12px; font-weight: bold; border: none; background: none; }
     .nav-item.active { color: #1d4ed8; border-top: 3px solid #1d4ed8; background: #eff6ff; }
-    .nav-icon { display: block; font-size: 20px; margin-bottom: 2px; }
+    .nav-icon { display: block; font-size: 18px; margin-bottom: 2px; }
 
     footer { text-align: center; padding: 20px; font-size: 13px; color: #64748b; }
     footer a { color: #1d4ed8; text-decoration: none; margin: 0 8px; }
@@ -83,7 +86,7 @@
 
   <header>
     <h1>Survey Wallet</h1>
-    <p>أكمل الاستطلاعات والعب واجمع النقاط واستبدلها بمكافآت</p>
+    <p>أكمل الاستطلاعات والعب وشاهد الإعلانات واجمع النقاط</p>
   </header>
 
   <div class="container">
@@ -117,30 +120,53 @@
     <!-- ================= الصفحة 2: الألعاب ================= -->
     <div id="section-games" style="display: none;">
       <div class="card">
-        <h3 style="margin-top:0; color:#0f172a;">🎮 قسم الألعاب والمكافآت</h3>
+        <h3 style="margin-top:0; color:#0f172a;">🎮 قسم الألعاب</h3>
         <p style="font-size:14px; color:#475569; margin-top:0;">
-          العب الألعاب المصغّرة واجمع نقاطاً إضافية تُضاف مباشرة إلى محفظتك!
+          هذا القسم مجهّز لإضافة الألعاب لاحقاً. لن يتم منح أي نقاط إلا بعد إضافة مصدر أو لعبة حقيقية معتمدة.
         </p>
 
+        <!-- أماكن جاهزة لإضافة الألعاب مستقبلاً -->
         <div class="games-grid" id="games-list">
           <div class="game-card">
-            <div class="game-icon">🎯</div>
-            <div class="game-title">لعبة 1</div>
-            <div class="game-reward">+50 نقطة</div>
-            <button type="button" class="game-btn" onclick="playGameReward('لعبة 1', 50)">العب الآن</button>
+            <div class="game-icon">🎮</div>
+            <div class="game-title">خانة لعبة 1</div>
+            <div class="game-note">جاهزة للإضافة لاحقاً</div>
+            <button type="button" class="game-btn" onclick="alert('هذه الخانة جاهزة لإضافة لعبة لاحقاً.')">قريباً</button>
           </div>
 
           <div class="game-card">
-            <div class="game-icon">🧩</div>
-            <div class="game-title">لعبة 2</div>
-            <div class="game-reward">+100 نقطة</div>
-            <button type="button" class="game-btn" onclick="playGameReward('لعبة 2', 100)">العب الآن</button>
+            <div class="game-icon">🕹️</div>
+            <div class="game-title">خانة لعبة 2</div>
+            <div class="game-note">جاهزة للإضافة لاحقاً</div>
+            <button type="button" class="game-btn" onclick="alert('هذه الخانة جاهزة لإضافة لعبة لاحقاً.')">قريباً</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ================= الصفحة 3: السحب والإحالة ================= -->
+    <!-- ================= الصفحة 3: مشاهدة الإعلانات ================= -->
+    <div id="section-ads" style="display: none;">
+      <div class="card">
+        <h3 style="margin-top:0; color:#0f172a;">📺 مشاهدة الإعلانات</h3>
+        <p style="font-size:14px; color:#475569; margin-top:0;">
+          قسم مخصص للإعلانات الفعلية المعتمدة من شبكات الإعلانات (ضع رابط/وحدة إعلانك الحقيقي في <code>REAL_AD_URL</code>).
+        </p>
+
+        <div class="ad-box" id="realAdContainer">
+          <div style="font-weight:bold; font-size:15px; color:#0f172a;" id="realAdTitle">
+            بانتظار ربط رابط الإعلان الحقيقي
+          </div>
+          <div style="font-size:13px; color:#64748b; margin-top:6px;" id="realAdDesc">
+            أضف رابط الإعلان المباشر (Direct Link) من حسابك الإعلاني لتفعيله.
+          </div>
+          <button type="button" class="ad-btn" id="openRealAdBtn" onclick="openRealAd()">
+            فتح الإعلان
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= الصفحة 4: السحب والإحالة ================= -->
     <div id="section-withdraw" style="display: none;">
       <div class="card">
         <h3 style="margin-top:0; color:#0f172a;">💸 سحب الأرباح</h3>
@@ -192,7 +218,7 @@
     <p>© 2026 Survey Wallet. جميع الحقوق محفوظة.</p>
   </footer>
 
-  <!-- شريط التنقل السفلي (3 صفحات) -->
+  <!-- شريط التنقل السفلي (4 صفحات) -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" id="tab-surveys" onclick="switchTab('surveys')">
       <span class="nav-icon">📋</span>
@@ -202,6 +228,10 @@
       <span class="nav-icon">🎮</span>
       الألعاب
     </button>
+    <button type="button" class="nav-item" id="tab-ads" onclick="switchTab('ads')">
+      <span class="nav-icon">📺</span>
+      مشاهدة الإعلانات
+    </button>
     <button type="button" class="nav-item" id="tab-withdraw" onclick="switchTab('withdraw')">
       <span class="nav-icon">💸</span>
       السحب والإحالة
@@ -210,6 +240,15 @@
 
   <script>
     var authMode = "login";
+    var REAL_AD_URL = "";
+
+    function openRealAd() {
+      if (!REAL_AD_URL) {
+        alert("لم يتم ضبط رابط الإعلان الحقيقي بعد.");
+        return;
+      }
+      window.open(REAL_AD_URL, "_blank", "noopener,noreferrer");
+    }
 
     function openAuthModal() {
       if (window.swIsLoggedIn && typeof window.swLogout === "function") {
@@ -265,7 +304,7 @@
     }
 
     function switchTab(tab) {
-      var tabs = ["surveys", "games", "withdraw"];
+      var tabs = ["surveys", "games", "ads", "withdraw"];
       for (var i = 0; i < tabs.length; i++) {
         var item = tabs[i];
         var sec = document.getElementById("section-" + item);
@@ -492,19 +531,6 @@
       }
 
       await refreshUserData(currentUser);
-    };
-
-    window.playGameReward = async function(gameTitle, rewardPoints) {
-      if (!currentUser) {
-        document.getElementById("authModal").style.display = "flex";
-        return;
-      }
-
-      const pts = Number(rewardPoints);
-      if (!Number.isFinite(pts) || pts <= 0) return;
-
-      await window.addEarnedPoints(pts);
-      alert(`مبروك! أُضيفت ${pts} نقطة إلى رصيدك من ${gameTitle}.`);
     };
 
     window.swSubmitWithdraw = async function() {
