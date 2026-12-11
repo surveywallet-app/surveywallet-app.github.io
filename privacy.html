@@ -3,76 +3,270 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>سياسة الخصوصية وشروط الاستخدام - Survey Wallet</title>
+  <title>Survey Wallet - اربح من الاستطلاعات والألعاب</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f3f6fa; color: #1e293b; line-height: 1.75; }
-    header { background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff; padding: 24px 16px; text-align: center; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+    body { margin: 0; background: #f3f6fa; color: #1e293b; padding-bottom: 80px; }
+    header { background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff; padding: 20px; text-align: center; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
     header h1 { margin: 0; font-size: 24px; }
-    header p { margin: 6px 0 0; font-size: 14px; opacity: 0.9; }
-    .container { max-width: 760px; margin: 24px auto; padding: 0 16px; }
-    .card { background: #fff; border-radius: 16px; padding: 24px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-    h2 { margin-top: 0; color: #0f172a; font-size: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-    ul { padding-right: 20px; margin: 10px 0; }
-    li { margin-bottom: 8px; }
-    .back-link { display: inline-block; margin-top: 10px; background: #1d4ed8; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 10px; font-weight: bold; font-size: 14px; }
-    .back-link:hover { background: #1e40af; }
+    header p { margin: 5px 0 0; font-size: 14px; opacity: 0.9; }
+    .container { max-width: 600px; margin: 20px auto; padding: 0 15px; }
+    .card { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .balance-box { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .points { font-size: 28px; font-weight: bold; color: #1d4ed8; }
+    .btn { background: #1d4ed8; color: #fff; border: none; padding: 12px 20px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 12px; }
+    .btn:hover { background: #1e40af; }
+    .btn-sm { background: #0f172a; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+    .survey-area { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 30px 15px; text-align: center; color: #64748b; }
+    .ref-box { display: flex; gap: 8px; margin-top: 10px; }
+    .ref-input, .form-input { flex: 1; width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; color: #334155; font-size: 14px; }
+    .ref-input { direction: ltr; }
+    .ref-copy-btn { background: #0f172a; color: #fff; border: none; padding: 0 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .form-label { display: block; font-size: 13px; font-weight: bold; color: #475569; margin: 12px 0 6px; }
+
+    /* تنسيق بطاقات الألعاب */
+    .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+    .game-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; text-align: center; background: #f8fafc; }
+    .game-icon { font-size: 32px; margin-bottom: 8px; }
+    .game-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; color: #0f172a; }
+    .game-reward { font-size: 12px; color: #16a34a; font-weight: bold; margin-bottom: 10px; }
+    .game-btn { background: #7c3aed; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; }
+    .game-btn:hover { background: #6d28d9; }
+
+    /* نافذة الدخول / التسجيل */
+    .auth-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 2000; }
+    .auth-box { background: #fff; width: 100%; max-width: 400px; border-radius: 16px; padding: 22px; box-shadow: 0 12px 28px rgba(0,0,0,0.22); }
+    .auth-switch { display: flex; gap: 8px; margin-bottom: 14px; }
+    .auth-switch button { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: bold; cursor: pointer; color: #475569; }
+    .auth-switch button.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .auth-error { color: #dc2626; font-size: 13px; margin-top: 8px; min-height: 18px; }
+    .withdraw-row { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-top: 8px; background: #f8fafc; font-size: 13px; }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; border-top: 1px solid #e2e8f0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1000; }
+    .nav-item { flex: 1; text-align: center; padding: 10px 0; cursor: pointer; color: #64748b; font-size: 13px; font-weight: bold; border: none; background: none; }
+    .nav-item.active { color: #1d4ed8; border-top: 3px solid #1d4ed8; background: #eff6ff; }
+    .nav-icon { display: block; font-size: 20px; margin-bottom: 2px; }
+
     footer { text-align: center; padding: 20px; font-size: 13px; color: #64748b; }
     footer a { color: #1d4ed8; text-decoration: none; margin: 0 8px; }
   </style>
 </head>
 <body>
 
+  <!-- نافذة تسجيل الدخول / إنشاء الحساب -->
+  <div class="auth-modal" id="authModal">
+    <div class="auth-box">
+      <h3 style="margin:0 0 6px; color:#0f172a;">حساب Survey Wallet</h3>
+      <p style="margin:0 0 14px; font-size:13px; color:#64748b;">سجّل دخولك أو أنشئ حساباً لحفظ رصيدك والإحالات وطلبات السحب.</p>
+
+      <div class="auth-switch">
+        <button type="button" id="authModeLogin" class="active" onclick="setAuthMode('login')">تسجيل الدخول</button>
+        <button type="button" id="authModeRegister" onclick="setAuthMode('register')">إنشاء حساب</button>
+      </div>
+
+      <label class="form-label" for="authEmailInput">البريد الإلكتروني</label>
+      <input type="email" id="authEmailInput" class="form-input" placeholder="example@email.com">
+
+      <label class="form-label" for="authPasswordInput">كلمة المرور</label>
+      <input type="password" id="authPasswordInput" class="form-input" placeholder="6 أحرف أو أكثر">
+
+      <button type="button" class="btn" id="authSubmitBtn" onclick="submitAuthForm()">دخول</button>
+      <div class="auth-error" id="authErrorMsg"></div>
+    </div>
+  </div>
+
   <header>
-    <h1>سياسة الخصوصية وشروط الاستخدام</h1>
-    <p>منصة Survey Wallet — تحديث ديسمبر 2026</p>
+    <h1>Survey Wallet</h1>
+    <p>أكمل الاستطلاعات والعب واجمع النقاط واستبدلها بمكافآت</p>
   </header>
 
   <div class="container">
-    <div class="card">
-      <h2>1. البيانات التي نجمعها ونستخدمها</h2>
-      <p>عند استخدام منصة <strong>Survey Wallet</strong>، نقوم بمعالجة البيانات الضرورية لتشغيل الحسابات وحساب النقاط وتنفيذ طلبات السحب:</p>
-      <ul>
-        <li><strong>بيانات الحساب:</strong> البريد الإلكتروني وكلمة المرور (تُدار عبر خدمة المصادقة Firebase Authentication).</li>
-        <li><strong>بيانات المحفظة والنشاط:</strong> رصيد النقاط، سجل الإحالات، وطلبات السحب (بما في ذلك وسيلة السحب وحساب أو محفظة الاستلام التي تُدخلها لإتمام الدفع).</li>
-        <li><strong>بيانات تقنية ومعرّفات:</strong> معرّف المستخدم ومعلومات الجلسة أو المتصفح اللازمة لمنع إساءة الاستخدام وربط إتمام العروض والاستطلاعات بحسابك.</li>
-      </ul>
+    <!-- بطاقة الرصيد (ثابتة في الأعلى في كل الصفحات) -->
+    <div class="card balance-box">
+      <div>
+        <div style="font-size:14px; color:#64748b;">رصيدك الحالي</div>
+        <div class="points" id="balancePointsText">0 نقطة</div>
+        <div style="font-size:12px; color:#64748b; margin-top:4px;" id="accountStatusText">وضع الضيف</div>
+      </div>
+      <div style="text-align:left;">
+        <div style="font-size:13px; color:#16a34a; font-weight:bold;">
+          1000 نقطة = $1.00
+        </div>
+        <button type="button" class="btn-sm" id="accountBtn" onclick="handleAccountButton()">تسجيل الدخول</button>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>2. شبكات الاستطلاعات والألعاب والخدمات الخارجية</h2>
-      <ul>
-        <li>تعتمد المنصة على شبكات استطلاعات وعروض وألعاب خارجية (مثل CPX Research وغيرها) لعرض الأنشطة واحتساب المكافآت.</li>
-        <li>قد تجمع هذه الجهات الخارجية أو تعالج بيانات وفق سياسات الخصوصية الخاصة بها عند الانتقال إلى عروضها أو استطلاعاتها، ولا تتحكم Survey Wallet في سياسات تلك المنصات.</li>
-        <li>نستخدم البنية التحتية لـ Firebase لتخزين بيانات الحسابات والنقاط وطلبات السحب.</li>
-      </ul>
+    <!-- ================= الصفحة 1: الاستطلاعات والإحالة ================= -->
+    <div id="section-surveys" style="display: block;">
+      <div class="card">
+        <h3 style="margin-top:0;">الاستطلاعات المتاحة</h3>
+        <div class="survey-area" id="offerwall-container">
+          <!-- سيتم وضع رابط CPX Research هنا فور التفعيل -->
+          <p><strong>جاري تجهيز بوابة الاستطلاعات...</strong></p>
+          <p style="font-size:13px;">ستظهر هنا استطلاعات CPX Research فور تفعيل حساب الناشر.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0; color:#0f172a;">🎁 ادعُ أصدقاءك واربح 10%</h3>
+        <p style="font-size:14px; color:#475569; margin-top:0;">
+          شارك رابط الدعوة الخاص بك مع أصدقائك، واحصل على عمولة <strong>10%</strong> من النقاط التي يكسبونها عند إكمال الاستطلاعات دون أي خصم من رصيدهم!
+        </p>
+        <div class="ref-box">
+          <input type="text" class="ref-input" id="refLink" value="https://surveywallet-app.github.io/?ref=guest" readonly>
+          <button type="button" class="ref-copy-btn" onclick="copyRef()">نسخ</button>
+        </div>
+        <div style="font-size:13px; color:#16a34a; margin-top:8px; font-weight:bold;" id="referralStatsText">
+          عدد الأصدقاء المدعوين: 0 | أرباح الإحالة (10%): 0 نقطة
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>3. نظام النقاط، الإحالة (10%)، وسحب الأرباح</h2>
-      <ul>
-        <li><strong>قيمة النقاط والحد الأدنى للسحب:</strong> كل 1,000 نقطة تعادل $1.00، والحد الأدنى لطلب السحب هو <strong>10,000 نقطة ($10.00)</strong>.</li>
-        <li><strong>مراجعة السحب:</strong> تُراجع طلبات السحب يدوياً أو وفق ضوابط التحقق خلال فترة تقديرية تتراوح بين 24 و48 ساعة، وقد يُرفض الطلب أو يُعلّق في حال رصد نشاط وهمي أو مخالف.</li>
-        <li><strong>برنامج الإحالة:</strong> يحصل المُدعي على عمولة بنسبة <strong>10%</strong> من النقاط المكتسبة للمستخدم المدعو دون خصم من رصيد المدعو، ويُمنع إنشاء حسابات وهمية أو إحالة النفس.</li>
-      </ul>
+    <!-- ================= الصفحة 2: الألعاب ================= -->
+    <div id="section-games" style="display: none;">
+      <div class="card">
+        <h3 style="margin-top:0; color:#0f172a;">🎮 قسم الألعاب والمكافآت</h3>
+        <p style="font-size:14px; color:#475569; margin-top:0;">
+          العب الألعاب المصغّرة واجمع نقاطاً إضافية تُضاف مباشرة إلى محفظتك!
+        </p>
+
+        <!-- ضع ألعابك أو روابط الألعاب هنا مستقبلاً -->
+        <div class="games-grid" id="games-list">
+          <div class="game-card">
+            <div class="game-icon">🎯</div>
+            <div class="game-title">لعبة 1 (قريباً)</div>
+            <div class="game-reward">+50 نقطة</div>
+            <button type="button" class="game-btn" onclick="alert('سيتم تفعيل هذه اللعبة قريباً!')">العب الآن</button>
+          </div>
+
+          <div class="game-card">
+            <div class="game-icon">🧩</div>
+            <div class="game-title">لعبة 2 (قريباً)</div>
+            <div class="game-reward">+100 نقطة</div>
+            <button type="button" class="game-btn" onclick="alert('سيتم تفعيل هذه اللعبة قريباً!')">العب الآن</button>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>4. أمن البيانات، الاحتفاظ بها، والتواصل</h2>
-      <ul>
-        <li>نطبق إجراءات تقنية وتنظيمية معقولة لحماية بيانات الحسابات، ومع ذلك لا يمكن ضمان أمان مطلق لأي نقل أو تخزين إلكتروني عبر الإنترنت.</li>
-        <li>يحق لك طلب تحديث بيانات حسابك أو طلب حذف الحساب وبياناته المرتبطة به عبر التواصل معنا.</li>
-        <li>للاستفسارات أو طلبات الدعم والخصوصية، يمكنك مراسلتنا على: <a href="mailto:surveywallet.app@gmail.com">surveywallet.app@gmail.com</a>.</li>
-      </ul>
-      <a class="back-link" href="index.html">العودة إلى Survey Wallet</a>
+    <!-- ================= الصفحة 3: سحب الأرباح (صفحة مستقلة) ================= -->
+    <div id="section-withdraw" style="display: none;">
+      <div class="card">
+        <h3 style="margin-top:0; color:#0f172a;">💸 سحب الأرباح</h3>
+        <p style="font-size:14px; color:#475569; margin-top:0;">
+          الحد الأدنى للسحب هو <strong>10000 نقطة ($10.00)</strong>. تتم مراجعة الطلبات وتنفيذها خلال 24 - 48 ساعة.
+        </p>
+
+        <label class="form-label" for="withdrawMethod">اختر وسيلة السحب:</label>
+        <select class="form-input" id="withdrawMethod">
+          <option value="paypal">PayPal ($10.00 - 10000 نقطة)</option>
+          <option value="usdt">USDT - TRC20 / BEP20 ($10.00 - 10000 نقطة)</option>
+          <option value="giftcard">بطاقات هدايا Google Play / Amazon ($10.00)</option>
+        </select>
+
+        <label class="form-label" for="withdrawAccount">بيانات حساب الاستلام (الإيميل أو عنوان المحفظة):</label>
+        <input type="text" class="form-input" id="withdrawAccount" placeholder="مثال: yourname@email.com أو عنوان USDT">
+
+        <button type="button" class="btn" id="withdrawBtn" onclick="submitWithdraw()">إرسال طلب السحب</button>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-top:0; color:#0f172a;">سجل طلبات السحب</h4>
+        <div id="withdrawHistoryBox">
+          <p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">
+            لا توجد طلبات سحب سابقة حتى الآن.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
   <footer>
-    <a href="index.html">الرئيسية</a> |
+    <a href="privacy.html">سياسة الخصوصية وشروط الاستخدام</a> |
     <a href="mailto:surveywallet.app@gmail.com">تواصل معنا</a>
     <p>© 2026 Survey Wallet. جميع الحقوق محفوظة.</p>
   </footer>
 
-</body>
-</html>
+  <!-- شريط التنقل السفلي (3 صفحات) -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" id="tab-surveys" onclick="switchTab('surveys')">
+      <span class="nav-icon">📋</span>
+      الاستطلاعات
+    </button>
+    <button type="button" class="nav-item" id="tab-games" onclick="switchTab('games')">
+      <span class="nav-icon">🎮</span>
+      الألعاب
+    </button>
+    <button type="button" class="nav-item" id="tab-withdraw" onclick="switchTab('withdraw')">
+      <span class="nav-icon">💸</span>
+      السحب
+    </button>
+  </nav>
+
+  <script>
+    function copyRef() {
+      const copyText = document.getElementById("refLink");
+      copyText.select();
+      copyText.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(copyText.value);
+      alert("تم نسخ رابط الإحالة بنجاح! شاركه مع أصدقائك.");
+    }
+
+    function switchTab(tab) {
+      const tabs = ['surveys', 'games', 'withdraw'];
+      tabs.forEach(item => {
+        document.getElementById('section-' + item).style.display = (item === tab) ? 'block' : 'none';
+        const navBtn = document.getElementById('tab-' + item);
+        if (item === tab) {
+          navBtn.classList.add('active');
+        } else {
+          navBtn.classList.remove('active');
+        }
+      });
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      addDoc,
+      query,
+      where,
+      getDocs,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBOCBrAQBfQ_YvOn9BCnc3e2ZR4EbO4X-I",
+      authDomain: "survey-wallet-app.firebaseapp.com",
+      projectId: "survey-wallet-app",
+      storageBucket: "survey-wallet-app.firebasestorage.app",
+      messagingSenderId: "221902205021",
+      appId: "1:221902205021:web:38563f320e2886ddb75db4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const MIN_WITHDRAW = 10000;
+    const REF_COMMISSION = 0.10;
+
+    let currentUser = null;
+    let currentProfile = null;
+    let authMode
