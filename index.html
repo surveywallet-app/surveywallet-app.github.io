@@ -35,7 +35,8 @@
 
     /* نافذة الدخول / التسجيل */
     .auth-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 2000; }
-    .auth-box { background: #fff; width: 100%; max-width: 400px; border-radius: 16px; padding: 22px; box-shadow: 0 12px 28px rgba(0,0,0,0.22); }
+    .auth-box { background: #fff; width: 100%; max-width: 400px; border-radius: 16px; padding: 22px; box-shadow: 0 12px 28px rgba(0,0,0,0.22); position: relative; }
+    .auth-close { position: absolute; left: 14px; top: 12px; background: #f1f5f9; border: none; border-radius: 8px; padding: 4px 10px; font-weight: bold; cursor: pointer; color: #334155; }
     .auth-switch { display: flex; gap: 8px; margin-bottom: 14px; }
     .auth-switch button { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: bold; cursor: pointer; color: #475569; }
     .auth-switch button.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
@@ -57,6 +58,7 @@
   <!-- نافذة تسجيل الدخول / إنشاء الحساب -->
   <div class="auth-modal" id="authModal">
     <div class="auth-box">
+      <button type="button" class="auth-close" onclick="closeAuthModal()">إغلاق</button>
       <h3 style="margin:0 0 6px; color:#0f172a;">حساب Survey Wallet</h3>
       <p style="margin:0 0 14px; font-size:13px; color:#64748b;">سجّل دخولك أو أنشئ حساباً لحفظ رصيدك والإحالات وطلبات السحب.</p>
 
@@ -93,7 +95,7 @@
         <div style="font-size:13px; color:#16a34a; font-weight:bold;">
           1000 نقطة = $1.00
         </div>
-        <button type="button" class="btn-sm" id="accountBtn" onclick="handleAccountButton()">تسجيل الدخول</button>
+        <button type="button" class="btn-sm" id="accountBtn" onclick="openAuthModal()">تسجيل الدخول</button>
       </div>
     </div>
 
@@ -205,6 +207,49 @@
   </nav>
 
   <script>
+    window.__isLoggedIn = false;
+
+    function openAuthModal() {
+      if (window.__isLoggedIn && typeof window.__logoutUser === "function") {
+        window.__logoutUser();
+        return;
+      }
+      const modal = document.getElementById("authModal");
+      if (modal) {
+        modal.style.display = "flex";
+      }
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById("authModal");
+      if (modal) {
+        modal.style.display = "none";
+      }
+    }
+
+    function setAuthMode(mode) {
+      if (typeof window.__setAuthMode === "function") {
+        window.__setAuthMode(mode);
+      }
+    }
+
+    function submitAuthForm() {
+      if (typeof window.__submitAuthForm === "function") {
+        window.__submitAuthForm();
+      } else {
+        const errEl = document.getElementById("authErrorMsg");
+        if (errEl) errEl.textContent = "جاري تحميل خدمة تسجيل الدخول، حاول مرة أخرى بعد ثانية.";
+      }
+    }
+
+    function submitWithdraw() {
+      if (typeof window.__submitWithdraw === "function") {
+        window.__submitWithdraw();
+      } else {
+        alert("جاري تحميل الخدمة، يرجى المحاولة بعد قليل.");
+      }
+    }
+
     function copyRef() {
       const copyText = document.getElementById("refLink");
       copyText.select();
@@ -237,36 +282,3 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
     import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      collection,
-      addDoc,
-      query,
-      where,
-      getDocs,
-      increment,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBOCBrAQBfQ_YvOn9BCnc3e2ZR4EbO4X-I",
-      authDomain: "survey-wallet-app.firebaseapp.com",
-      projectId: "survey-wallet-app",
-      storageBucket: "survey-wallet-app.firebasestorage.app",
-      messagingSenderId: "221902205021",
-      appId: "1:221902205021:web:38563f320e2886ddb75db4"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const MIN_WITHDRAW = 10000;
-    const REF_COMMISSION = 0.10;
-
-    let currentUser = null;
-    let currentProfile = null;
-    let authMode
