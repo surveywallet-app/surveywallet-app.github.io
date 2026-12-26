@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#1d4ed8">
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f3f6fa; color: #1e293b; padding-bottom: 84px; }
     header { background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff; padding: 20px; text-align: center; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
     header h1 { margin: 0; font-size: 24px; }
@@ -193,7 +193,7 @@
           شارك رابط الدعوة الخاص بك مع أصدقائك، واحصل على عمولة <strong>10%</strong> من النقاط التي يكسبونها عند إكمال الاستطلاعات دون أي خصم من رصيدهم!
         </p>
         <div class="ref-box">
-          <input type="text" class="ref-input" id="refLink" value="https://surveywallet-app.github.io/?ref=guest" readonly>
+          <input type="text" class="ref-input" id="refLink" value="https://surveywallet-app.com/?ref=guest" readonly>
           <button type="button" class="ref-copy-btn" onclick="copyRef()">نسخ</button>
         </div>
         <div style="font-size:13px; color:#16a34a; margin-top:8px; font-weight:bold;" id="referralStatsText">
@@ -214,7 +214,7 @@
 
   <footer>
     <a href="privacy.html">سياسة الخصوصية وشروط الاستخدام</a> |
-    <a href="mailto:surveywallet.app@gmail.com">تواصل معنا</a>
+    <a href="mailto:support@surveywallet-app.com">تواصل معنا</a>
     <p>© 2026 Survey Wallet. جميع الحقوق محفوظة.</p>
   </footer>
 
@@ -489,7 +489,7 @@
       document.getElementById("balancePointsText").textContent = `${pts.toLocaleString()} نقطة`;
       document.getElementById("accountStatusText").textContent = user.email;
       document.getElementById("accountBtn").textContent = "تسجيل الخروج";
-      document.getElementById("refLink").value = `https://surveywallet-app.github.io/?ref=${user.uid}`;
+      document.getElementById("refLink").value = `https://surveywallet-app.com/?ref=${user.uid}`;
       document.getElementById("referralStatsText").textContent =
         `عدد الأصدقاء المدعوين: ${refCount} | أرباح الإحالة (10%): ${refEarnings.toLocaleString()} نقطة`;
 
@@ -501,7 +501,7 @@
       document.getElementById("balancePointsText").textContent = "0 نقطة";
       document.getElementById("accountStatusText").textContent = "وضع الضيف";
       document.getElementById("accountBtn").textContent = "تسجيل الدخول";
-      document.getElementById("refLink").value = "https://surveywallet-app.github.io/?ref=guest";
+      document.getElementById("refLink").value = "https://surveywallet-app.com/?ref=guest";
       document.getElementById("referralStatsText").textContent =
         "عدد الأصدقاء المدعوين: 0 | أرباح الإحالة (10%): 0 نقطة";
       document.getElementById("withdrawHistoryBox").innerHTML =
