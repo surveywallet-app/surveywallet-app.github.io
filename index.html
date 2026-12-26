@@ -4,10 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Survey Wallet - اربح من الاستطلاعات والألعاب والإعلانات</title>
+  <meta name="description" content="منصة Survey Wallet لتجميع النقاط من الاستطلاعات المعتمدة والأنشطة التفاعلية مع نظام إحالة وطلبات سحب واضحة.">
+  <link rel="canonical" href="https://surveywallet-app.com/">
+  <meta property="og:title" content="Survey Wallet">
+  <meta property="og:description" content="منصة Survey Wallet للاستطلاعات والمكافآت الرقمية.">
+  <meta property="og:url" content="https://surveywallet-app.com/">
+  <meta property="og:type" content="website">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#1d4ed8">
   <style>
-* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f3f6fa; color: #1e293b; padding-bottom: 84px; }
     header { background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff; padding: 20px; text-align: center; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
     header h1 { margin: 0; font-size: 24px; }
@@ -38,6 +44,7 @@
     .ad-box { text-align: center; padding: 20px 15px; }
     .ad-btn { background: #0f766e; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
     .ad-btn:hover { background: #115e59; }
+    .notice-muted { font-size: 12px; color: #64748b; margin-top: 8px; }
 
     /* نافذة الدخول / التسجيل */
     .auth-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 2000; }
@@ -86,7 +93,7 @@
 
   <header>
     <h1>Survey Wallet</h1>
-    <p>أكمل الاستطلاعات والعب وشاهد الإعلانات واجمع النقاط</p>
+    <p>أكمل الاستطلاعات المعتمدة وتابع رصيدك وطلبات السحب بشفافية</p>
   </header>
 
   <div class="container">
@@ -111,9 +118,10 @@
         <h3 style="margin-top:0;">الاستطلاعات المتاحة</h3>
         <div class="survey-area" id="offerwall-container">
           <p id="offerwall-status"><strong>جاري تجهيز بوابة الاستطلاعات...</strong></p>
-          <p style="font-size:13px;">ستظهر هنا استطلاعات CPX Research فور تفعيل حساب الناشر.</p>
+          <p style="font-size:13px;">يتم ربط الاستطلاعات عبر مزودين معتمدين مثل CPX Research بعد التحقق من الحساب.</p>
           <a id="offerwall-link" class="btn offerwall-btn" href="#" target="_blank" rel="noopener noreferrer">فتح الاستطلاعات</a>
         </div>
+        <p class="notice-muted">ملاحظة: تُحتسب النقاط فقط بعد تأكيد الإكمال من الشبكة الشريكة.</p>
       </div>
     </div>
 
@@ -122,23 +130,22 @@
       <div class="card">
         <h3 style="margin-top:0; color:#0f172a;">🎮 قسم الألعاب</h3>
         <p style="font-size:14px; color:#475569; margin-top:0;">
-          هذا القسم مجهّز لإضافة الألعاب لاحقاً. لن يتم منح أي نقاط إلا بعد إضافة مصدر أو لعبة حقيقية معتمدة.
+          هذا القسم قيد التطوير ولا يتم ربطه بأي مكافآت حتى اعتماد مزود ألعاب رسمي.
         </p>
 
-        <!-- أماكن جاهزة لإضافة الألعاب مستقبلاً -->
         <div class="games-grid" id="games-list">
           <div class="game-card">
             <div class="game-icon">🎮</div>
-            <div class="game-title">خانة لعبة 1</div>
-            <div class="game-note">جاهزة للإضافة لاحقاً</div>
-            <button type="button" class="game-btn" onclick="alert('هذه الخانة جاهزة لإضافة لعبة لاحقاً.')">قريباً</button>
+            <div class="game-title">شريك ألعاب 1</div>
+            <div class="game-note">بانتظار الاعتماد</div>
+            <button type="button" class="game-btn" disabled>غير متاح حالياً</button>
           </div>
 
           <div class="game-card">
             <div class="game-icon">🕹️</div>
-            <div class="game-title">خانة لعبة 2</div>
-            <div class="game-note">جاهزة للإضافة لاحقاً</div>
-            <button type="button" class="game-btn" onclick="alert('هذه الخانة جاهزة لإضافة لعبة لاحقاً.')">قريباً</button>
+            <div class="game-title">شريك ألعاب 2</div>
+            <div class="game-note">بانتظار الاعتماد</div>
+            <button type="button" class="game-btn" disabled>غير متاح حالياً</button>
           </div>
         </div>
       </div>
@@ -147,20 +154,20 @@
     <!-- ================= الصفحة 3: مشاهدة الإعلانات ================= -->
     <div id="section-ads" style="display: none;">
       <div class="card">
-        <h3 style="margin-top:0; color:#0f172a;">📺 مشاهدة الإعلانات</h3>
+        <h3 style="margin-top:0; color:#0f172a;">📺 الإعلانات الشريكة</h3>
         <p style="font-size:14px; color:#475569; margin-top:0;">
-          قسم مخصص للإعلانات الفعلية المعتمدة من شبكات الإعلانات (ضع رابط/وحدة إعلانك الحقيقي في <code>REAL_AD_URL</code>).
+          يتم تفعيل الوحدات الإعلانية فقط عند ربط شبكة معتمدة وتوافقها مع سياسات مكافحة الاحتيال.
         </p>
 
         <div class="ad-box" id="realAdContainer">
           <div style="font-weight:bold; font-size:15px; color:#0f172a;" id="realAdTitle">
-            بانتظار ربط رابط الإعلان الحقيقي
+            لا توجد حملة إعلانية مفعّلة حالياً
           </div>
           <div style="font-size:13px; color:#64748b; margin-top:6px;" id="realAdDesc">
-            أضف رابط الإعلان المباشر (Direct Link) من حسابك الإعلاني لتفعيله.
+            سيظهر زر الوصول إلى الإعلان فور اعتماد وحدة إعلانية رسمية.
           </div>
-          <button type="button" class="ad-btn" id="openRealAdBtn" onclick="openRealAd()">
-            فتح الإعلان
+          <button type="button" class="ad-btn" id="openRealAdBtn" onclick="openRealAd()" disabled>
+            غير متاح حالياً
           </button>
         </div>
       </div>
@@ -171,7 +178,7 @@
       <div class="card">
         <h3 style="margin-top:0; color:#0f172a;">💸 سحب الأرباح</h3>
         <p style="font-size:14px; color:#475569; margin-top:0;">
-          الحد الأدنى للسحب هو <strong>10000 نقطة ($10.00)</strong>. تتم مراجعة الطلبات وتنفيذها خلال 24 - 48 ساعة.
+          الحد الأدنى للسحب هو <strong>10000 نقطة ($10.00)</strong>. تتم مراجعة الطلبات والتحقق من سلامة النشاط خلال 24 - 48 ساعة.
         </p>
 
         <label class="form-label" for="withdrawMethod">اختر وسيلة السحب:</label>
@@ -190,7 +197,7 @@
       <div class="card">
         <h3 style="margin-top:0; color:#0f172a;">🎁 ادعُ أصدقاءك واربح 10%</h3>
         <p style="font-size:14px; color:#475569; margin-top:0;">
-          شارك رابط الدعوة الخاص بك مع أصدقائك، واحصل على عمولة <strong>10%</strong> من النقاط التي يكسبونها عند إكمال الاستطلاعات دون أي خصم من رصيدهم!
+          شارك رابط الدعوة الخاص بك، واحصل على عمولة <strong>10%</strong> من النقاط المؤكدة التي يكسبها أصدقاؤك من الشبكات المعتمدة دون خصم من رصيدهم.
         </p>
         <div class="ref-box">
           <input type="text" class="ref-input" id="refLink" value="https://surveywallet-app.com/?ref=guest" readonly>
@@ -221,376 +228,4 @@
   <!-- شريط التنقل السفلي (4 صفحات) -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" id="tab-surveys" onclick="switchTab('surveys')">
-      <span class="nav-icon">📋</span>
-      الاستطلاعات
-    </button>
-    <button type="button" class="nav-item" id="tab-games" onclick="switchTab('games')">
-      <span class="nav-icon">🎮</span>
-      الألعاب
-    </button>
-    <button type="button" class="nav-item" id="tab-ads" onclick="switchTab('ads')">
-      <span class="nav-icon">📺</span>
-      مشاهدة الإعلانات
-    </button>
-    <button type="button" class="nav-item" id="tab-withdraw" onclick="switchTab('withdraw')">
-      <span class="nav-icon">💸</span>
-      السحب والإحالة
-    </button>
-  </nav>
-
-  <script>
-    var authMode = "login";
-    var REAL_AD_URL = "";
-
-    function openRealAd() {
-      if (!REAL_AD_URL) {
-        alert("لم يتم ضبط رابط الإعلان الحقيقي بعد.");
-        return;
-      }
-      window.open(REAL_AD_URL, "_blank", "noopener,noreferrer");
-    }
-
-    function openAuthModal() {
-      if (window.swIsLoggedIn && typeof window.swLogout === "function") {
-        window.swLogout();
-        return;
-      }
-      var modal = document.getElementById("authModal");
-      if (modal) modal.style.display = "flex";
-    }
-
-    function closeAuthModal() {
-      var modal = document.getElementById("authModal");
-      if (modal) modal.style.display = "none";
-    }
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      var loginBtn = document.getElementById("authModeLogin");
-      var regBtn = document.getElementById("authModeRegister");
-      var submitBtn = document.getElementById("authSubmitBtn");
-      var errEl = document.getElementById("authErrorMsg");
-
-      if (errEl) errEl.textContent = "";
-      if (loginBtn) loginBtn.className = (mode === "login") ? "active" : "";
-      if (regBtn) regBtn.className = (mode === "register") ? "active" : "";
-      if (submitBtn) submitBtn.textContent = (mode === "login") ? "دخول" : "إنشاء حساب";
-    }
-
-    function submitAuthForm() {
-      if (typeof window.swSubmitAuth === "function") {
-        window.swSubmitAuth(authMode);
-      } else {
-        var errEl = document.getElementById("authErrorMsg");
-        if (errEl) errEl.textContent = "جاري تحميل خدمة الحسابات، حاول مرة أخرى خلال ثانية.";
-      }
-    }
-
-    function submitWithdraw() {
-      if (typeof window.swSubmitWithdraw === "function") {
-        window.swSubmitWithdraw();
-      }
-    }
-
-    function copyRef() {
-      var copyText = document.getElementById("refLink");
-      if (!copyText) return;
-      copyText.select();
-      copyText.setSelectionRange(0, 99999);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(copyText.value);
-      }
-      alert("تم نسخ رابط الإحالة بنجاح! شاركه مع أصدقائك.");
-    }
-
-    function switchTab(tab) {
-      var tabs = ["surveys", "games", "ads", "withdraw"];
-      for (var i = 0; i < tabs.length; i++) {
-        var item = tabs[i];
-        var sec = document.getElementById("section-" + item);
-        var navBtn = document.getElementById("tab-" + item);
-        if (sec) sec.style.display = (item === tab) ? "block" : "none";
-        if (navBtn) navBtn.className = (item === tab) ? "nav-item active" : "nav-item";
-      }
-    }
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      collection,
-      addDoc,
-      query,
-      where,
-      getDocs,
-      increment,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBOCBrAQBfQ_YvOn9BCnc3e2ZR4EbO4X-I",
-      authDomain: "survey-wallet-app.firebaseapp.com",
-      projectId: "survey-wallet-app",
-      storageBucket: "survey-wallet-app.firebasestorage.app",
-      messagingSenderId: "221902205021",
-      appId: "1:221902205021:web:38563f320e2886ddb75db4"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const MIN_WITHDRAW = 10000;
-    const REF_COMMISSION = 0.10;
-    const OFFERWALL_BASE_URL = "";
-
-    let currentUser = null;
-    let currentProfile = null;
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const refFromUrl = (urlParams.get("ref") || "").trim();
-
-    function buildOfferwallUrl(baseUrl, uid) {
-      if (!baseUrl || !uid) return null;
-      const separator = baseUrl.includes("?") ? "&" : "?";
-      return `${baseUrl}${separator}user_id=${encodeURIComponent(uid)}`;
-    }
-
-    function updateOfferwallUI(user) {
-      const statusEl = document.getElementById("offerwall-status");
-      const linkEl = document.getElementById("offerwall-link");
-      if (!statusEl || !linkEl) return;
-
-      if (!user) {
-        statusEl.innerHTML = "<strong>سجّل الدخول بحسابك أولاً لربط نقاطك ومعرّف حسابك.</strong>";
-        linkEl.style.display = "none";
-        return;
-      }
-
-      const finalUrl = buildOfferwallUrl(OFFERWALL_BASE_URL, user.uid);
-      if (!finalUrl) {
-        statusEl.innerHTML = "<strong>تم ربط حسابك بنجاح، وسيظهر رابط الاستطلاعات هنا فور تفعيل الشبكة.</strong>";
-        linkEl.style.display = "none";
-        return;
-      }
-
-      statusEl.innerHTML = "<strong>حسابك جاهز ومربوط تلقائياً.</strong>";
-      linkEl.href = finalUrl;
-      linkEl.style.display = "inline-block";
-    }
-
-    window.swLogout = async function() {
-      await signOut(auth);
-    };
-
-    window.swSubmitAuth = async function(mode) {
-      const email = document.getElementById("authEmailInput").value.trim();
-      const password = document.getElementById("authPasswordInput").value;
-      const errEl = document.getElementById("authErrorMsg");
-      const btn = document.getElementById("authSubmitBtn");
-
-      errEl.textContent = "";
-      if (!email || !password) {
-        errEl.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور.";
-        return;
-      }
-
-      btn.disabled = true;
-      try {
-        if (mode === "register") {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          const uid = cred.user.uid;
-          const validRef = refFromUrl && refFromUrl !== uid && refFromUrl !== "guest" ? refFromUrl : null;
-
-          await setDoc(doc(db, "users", uid), {
-            email,
-            points: 0,
-            referralCode: uid,
-            referredBy: validRef,
-            referredCount: 0,
-            referralEarnings: 0,
-            createdAt: serverTimestamp()
-          });
-
-          if (validRef) {
-            const refSnap = await getDoc(doc(db, "users", validRef));
-            if (refSnap.exists()) {
-              await updateDoc(doc(db, "users", validRef), {
-                referredCount: increment(1)
-              });
-            }
-          }
-        } else {
-          await signInWithEmailAndPassword(auth, email, password);
-        }
-
-        document.getElementById("authModal").style.display = "none";
-      } catch (e) {
-        errEl.textContent = "تعذر إتمام العملية: " + (e.message || "");
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    async function loadWithdrawals(uid) {
-      const box = document.getElementById("withdrawHistoryBox");
-      if (!box) return;
-
-      const q = query(collection(db, "withdrawals"), where("uid", "==", uid));
-      const snap = await getDocs(q);
-
-      if (snap.empty) {
-        box.innerHTML = `<p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">لا توجد طلبات سحب سابقة حتى الآن.</p>`;
-        return;
-      }
-
-      let html = "";
-      snap.forEach((docSnap) => {
-        const d = docSnap.data();
-        html += `<div class="withdraw-row"><strong>${d.method}</strong> — ${Number(d.points || 0).toLocaleString()} نقطة<br><span style="color:#64748b;">الحساب: ${d.account} | الحالة: ${d.status || "قيد المراجعة"}</span></div>`;
-      });
-      box.innerHTML = html;
-    }
-
-    async function refreshUserData(user) {
-      const userDocRef = doc(db, "users", user.uid);
-      let snap = await getDoc(userDocRef);
-
-      if (!snap.exists()) {
-        await setDoc(userDocRef, {
-          email: user.email,
-          points: 0,
-          referralCode: user.uid,
-          referredBy: null,
-          referredCount: 0,
-          referralEarnings: 0,
-          createdAt: serverTimestamp()
-        });
-        snap = await getDoc(userDocRef);
-      }
-
-      currentProfile = snap.data();
-      const pts = Number(currentProfile.points || 0);
-      const refCount = Number(currentProfile.referredCount || 0);
-      const refEarnings = Number(currentProfile.referralEarnings || 0);
-
-      document.getElementById("balancePointsText").textContent = `${pts.toLocaleString()} نقطة`;
-      document.getElementById("accountStatusText").textContent = user.email;
-      document.getElementById("accountBtn").textContent = "تسجيل الخروج";
-      document.getElementById("refLink").value = `https://surveywallet-app.com/?ref=${user.uid}`;
-      document.getElementById("referralStatsText").textContent =
-        `عدد الأصدقاء المدعوين: ${refCount} | أرباح الإحالة (10%): ${refEarnings.toLocaleString()} نقطة`;
-
-      await loadWithdrawals(user.uid);
-    }
-
-    function setGuestState() {
-      currentProfile = null;
-      document.getElementById("balancePointsText").textContent = "0 نقطة";
-      document.getElementById("accountStatusText").textContent = "وضع الضيف";
-      document.getElementById("accountBtn").textContent = "تسجيل الدخول";
-      document.getElementById("refLink").value = "https://surveywallet-app.com/?ref=guest";
-      document.getElementById("referralStatsText").textContent =
-        "عدد الأصدقاء المدعوين: 0 | أرباح الإحالة (10%): 0 نقطة";
-      document.getElementById("withdrawHistoryBox").innerHTML =
-        `<p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">لا توجد طلبات سحب سابقة حتى الآن.</p>`;
-    }
-
-    window.addEarnedPoints = async function(pointsAmount) {
-      const amount = Number(pointsAmount);
-      if (!currentUser || !Number.isFinite(amount) || amount <= 0) return;
-
-      await updateDoc(doc(db, "users", currentUser.uid), {
-        points: increment(amount)
-      });
-
-      if (currentProfile?.referredBy) {
-        const commission = Math.floor(amount * REF_COMMISSION);
-        if (commission > 0) {
-          const refDocRef = doc(db, "users", currentProfile.referredBy);
-          const refSnap = await getDoc(refDocRef);
-          if (refSnap.exists()) {
-            await updateDoc(refDocRef, {
-              points: increment(commission),
-              referralEarnings: increment(commission)
-            });
-          }
-        }
-      }
-
-      await refreshUserData(currentUser);
-    };
-
-    window.swSubmitWithdraw = async function() {
-      if (!currentUser) {
-        document.getElementById("authModal").style.display = "flex";
-        return;
-      }
-
-      const method = document.getElementById("withdrawMethod").value;
-      const account = document.getElementById("withdrawAccount").value.trim();
-      const btn = document.getElementById("withdrawBtn");
-
-      if (!account) {
-        alert("يرجى إدخال بيانات حساب الاستلام.");
-        return;
-      }
-
-      const currentPts = Number(currentProfile?.points || 0);
-      if (currentPts < MIN_WITHDRAW) {
-        alert(`الحد الأدنى للسحب هو ${MIN_WITHDRAW.toLocaleString()} نقطة.`);
-        return;
-      }
-
-      btn.disabled = true;
-      try {
-        await addDoc(collection(db, "withdrawals"), {
-          uid: currentUser.uid,
-          email: currentUser.email,
-          method,
-          account,
-          points: MIN_WITHDRAW,
-          status: "قيد المراجعة",
-          createdAt: serverTimestamp()
-        });
-
-        await updateDoc(doc(db, "users", currentUser.uid), {
-          points: increment(-MIN_WITHDRAW)
-        });
-
-        document.getElementById("withdrawAccount").value = "";
-        await refreshUserData(currentUser);
-        alert("تم إرسال طلب السحب بنجاح!");
-      } catch (e) {
-        alert("تعذر إرسال طلب السحب: " + (e.message || ""));
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      window.swIsLoggedIn = Boolean(user);
-      updateOfferwallUI(user);
-
-      if (user) {
-        await refreshUserData(user);
-      } else {
-        setGuestState();
-      }
-    });
-  </script>
-</body>
-</html>
+      <span class="nav-icon
