@@ -228,4 +228,376 @@
   <!-- شريط التنقل السفلي (4 صفحات) -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" id="tab-surveys" onclick="switchTab('surveys')">
-      <span class="nav-icon
+      <span class="nav-icon">📋</span>
+      الاستطلاعات
+    </button>
+    <button type="button" class="nav-item" id="tab-games" onclick="switchTab('games')">
+      <span class="nav-icon">🎮</span>
+      الألعاب
+    </button>
+    <button type="button" class="nav-item" id="tab-ads" onclick="switchTab('ads')">
+      <span class="nav-icon">📺</span>
+      الإعلانات
+    </button>
+    <button type="button" class="nav-item" id="tab-withdraw" onclick="switchTab('withdraw')">
+      <span class="nav-icon">💸</span>
+      السحب والإحالة
+    </button>
+  </nav>
+
+  <script>
+    var authMode = "login";
+    var REAL_AD_URL = "";
+
+    function openRealAd() {
+      if (!REAL_AD_URL) {
+        alert("لم يتم ضبط رابط الإعلان الحقيقي بعد.");
+        return;
+      }
+      window.open(REAL_AD_URL, "_blank", "noopener,noreferrer");
+    }
+
+    function openAuthModal() {
+      if (window.swIsLoggedIn && typeof window.swLogout === "function") {
+        window.swLogout();
+        return;
+      }
+      var modal = document.getElementById("authModal");
+      if (modal) modal.style.display = "flex";
+    }
+
+    function closeAuthModal() {
+      var modal = document.getElementById("authModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      var loginBtn = document.getElementById("authModeLogin");
+      var regBtn = document.getElementById("authModeRegister");
+      var submitBtn = document.getElementById("authSubmitBtn");
+      var errEl = document.getElementById("authErrorMsg");
+
+      if (errEl) errEl.textContent = "";
+      if (loginBtn) loginBtn.className = (mode === "login") ? "active" : "";
+      if (regBtn) regBtn.className = (mode === "register") ? "active" : "";
+      if (submitBtn) submitBtn.textContent = (mode === "login") ? "دخول" : "إنشاء حساب";
+    }
+
+    function submitAuthForm() {
+      if (typeof window.swSubmitAuth === "function") {
+        window.swSubmitAuth(authMode);
+      } else {
+        var errEl = document.getElementById("authErrorMsg");
+        if (errEl) errEl.textContent = "جاري تحميل خدمة الحسابات، حاول مرة أخرى خلال ثانية.";
+      }
+    }
+
+    function submitWithdraw() {
+      if (typeof window.swSubmitWithdraw === "function") {
+        window.swSubmitWithdraw();
+      }
+    }
+
+    function copyRef() {
+      var copyText = document.getElementById("refLink");
+      if (!copyText) return;
+      copyText.select();
+      copyText.setSelectionRange(0, 99999);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(copyText.value);
+      }
+      alert("تم نسخ رابط الإحالة بنجاح! شاركه مع أصدقائك.");
+    }
+
+    function switchTab(tab) {
+      var tabs = ["surveys", "games", "ads", "withdraw"];
+      for (var i = 0; i < tabs.length; i++) {
+        var item = tabs[i];
+        var sec = document.getElementById("section-" + item);
+        var navBtn = document.getElementById("tab-" + item);
+        if (sec) sec.style.display = (item === tab) ? "block" : "none";
+        if (navBtn) navBtn.className = (item === tab) ? "nav-item active" : "nav-item";
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      addDoc,
+      query,
+      where,
+      getDocs,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBOCBrAQBfQ_YvOn9BCnc3e2ZR4EbO4X-I",
+      authDomain: "survey-wallet-app.firebaseapp.com",
+      projectId: "survey-wallet-app",
+      storageBucket: "survey-wallet-app.firebasestorage.app",
+      messagingSenderId: "221902205021",
+      appId: "1:221902205021:web:38563f320e2886ddb75db4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const MIN_WITHDRAW = 10000;
+    const REF_COMMISSION = 0.10;
+    const OFFERWALL_BASE_URL = "";
+
+    let currentUser = null;
+    let currentProfile = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const refFromUrl = (urlParams.get("ref") || "").trim();
+
+    function buildOfferwallUrl(baseUrl, uid) {
+      if (!baseUrl || !uid) return null;
+      const separator = baseUrl.includes("?") ? "&" : "?";
+      return `${baseUrl}${separator}user_id=${encodeURIComponent(uid)}`;
+    }
+
+    function updateOfferwallUI(user) {
+      const statusEl = document.getElementById("offerwall-status");
+      const linkEl = document.getElementById("offerwall-link");
+      if (!statusEl || !linkEl) return;
+
+      if (!user) {
+        statusEl.innerHTML = "<strong>سجّل الدخول بحسابك أولاً لربط نقاطك ومعرّف حسابك.</strong>";
+        linkEl.style.display = "none";
+        return;
+      }
+
+      const finalUrl = buildOfferwallUrl(OFFERWALL_BASE_URL, user.uid);
+      if (!finalUrl) {
+        statusEl.innerHTML = "<strong>تم ربط حسابك بنجاح، وسيظهر رابط الاستطلاعات هنا فور تفعيل الشبكة.</strong>";
+        linkEl.style.display = "none";
+        return;
+      }
+
+      statusEl.innerHTML = "<strong>حسابك جاهز ومربوط تلقائياً.</strong>";
+      linkEl.href = finalUrl;
+      linkEl.style.display = "inline-block";
+    }
+
+    window.swLogout = async function() {
+      await signOut(auth);
+    };
+
+    window.swSubmitAuth = async function(mode) {
+      const email = document.getElementById("authEmailInput").value.trim();
+      const password = document.getElementById("authPasswordInput").value;
+      const errEl = document.getElementById("authErrorMsg");
+      const btn = document.getElementById("authSubmitBtn");
+
+      errEl.textContent = "";
+      if (!email || !password) {
+        errEl.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور.";
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        if (mode === "register") {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const uid = cred.user.uid;
+          const validRef = refFromUrl && refFromUrl !== uid && refFromUrl !== "guest" ? refFromUrl : null;
+
+          await setDoc(doc(db, "users", uid), {
+            email,
+            points: 0,
+            referralCode: uid,
+            referredBy: validRef,
+            referredCount: 0,
+            referralEarnings: 0,
+            createdAt: serverTimestamp()
+          });
+
+          if (validRef) {
+            const refSnap = await getDoc(doc(db, "users", validRef));
+            if (refSnap.exists()) {
+              await updateDoc(doc(db, "users", validRef), {
+                referredCount: increment(1)
+              });
+            }
+          }
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+
+        document.getElementById("authModal").style.display = "none";
+      } catch (e) {
+        errEl.textContent = "تعذر إتمام العملية: " + (e.message || "");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function loadWithdrawals(uid) {
+      const box = document.getElementById("withdrawHistoryBox");
+      if (!box) return;
+
+      const q = query(collection(db, "withdrawals"), where("uid", "==", uid));
+      const snap = await getDocs(q);
+
+      if (snap.empty) {
+        box.innerHTML = `<p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">لا توجد طلبات سحب سابقة حتى الآن.</p>`;
+        return;
+      }
+
+      let html = "";
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        html += `<div class="withdraw-row"><strong>${d.method}</strong> — ${Number(d.points || 0).toLocaleString()} نقطة<br><span style="color:#64748b;">الحساب: ${d.account} | الحالة: ${d.status || "قيد المراجعة"}</span></div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    async function refreshUserData(user) {
+      const userDocRef = doc(db, "users", user.uid);
+      let snap = await getDoc(userDocRef);
+
+      if (!snap.exists()) {
+        await setDoc(userDocRef, {
+          email: user.email,
+          points: 0,
+          referralCode: user.uid,
+          referredBy: null,
+          referredCount: 0,
+          referralEarnings: 0,
+          createdAt: serverTimestamp()
+        });
+        snap = await getDoc(userDocRef);
+      }
+
+      currentProfile = snap.data();
+      const pts = Number(currentProfile.points || 0);
+      const refCount = Number(currentProfile.referredCount || 0);
+      const refEarnings = Number(currentProfile.referralEarnings || 0);
+
+      document.getElementById("balancePointsText").textContent = `${pts.toLocaleString()} نقطة`;
+      document.getElementById("accountStatusText").textContent = user.email;
+      document.getElementById("accountBtn").textContent = "تسجيل الخروج";
+      document.getElementById("refLink").value = `https://surveywallet-app.com/?ref=${user.uid}`;
+      document.getElementById("referralStatsText").textContent =
+        `عدد الأصدقاء المدعوين: ${refCount} | أرباح الإحالة (10%): ${refEarnings.toLocaleString()} نقطة`;
+
+      await loadWithdrawals(user.uid);
+    }
+
+    function setGuestState() {
+      currentProfile = null;
+      document.getElementById("balancePointsText").textContent = "0 نقطة";
+      document.getElementById("accountStatusText").textContent = "وضع الضيف";
+      document.getElementById("accountBtn").textContent = "تسجيل الدخول";
+      document.getElementById("refLink").value = "https://surveywallet-app.com/?ref=guest";
+      document.getElementById("referralStatsText").textContent =
+        "عدد الأصدقاء المدعوين: 0 | أرباح الإحالة (10%): 0 نقطة";
+      document.getElementById("withdrawHistoryBox").innerHTML =
+        `<p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">لا توجد طلبات سحب سابقة حتى الآن.</p>`;
+    }
+
+    window.addEarnedPoints = async function(pointsAmount) {
+      const amount = Number(pointsAmount);
+      if (!currentUser || !Number.isFinite(amount) || amount <= 0) return;
+
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        points: increment(amount)
+      });
+
+      if (currentProfile?.referredBy) {
+        const commission = Math.floor(amount * REF_COMMISSION);
+        if (commission > 0) {
+          const refDocRef = doc(db, "users", currentProfile.referredBy);
+          const refSnap = await getDoc(refDocRef);
+          if (refSnap.exists()) {
+            await updateDoc(refDocRef, {
+              points: increment(commission),
+              referralEarnings: increment(commission)
+            });
+          }
+        }
+      }
+
+      await refreshUserData(currentUser);
+    };
+
+    window.swSubmitWithdraw = async function() {
+      if (!currentUser) {
+        document.getElementById("authModal").style.display = "flex";
+        return;
+      }
+
+      const method = document.getElementById("withdrawMethod").value;
+      const account = document.getElementById("withdrawAccount").value.trim();
+      const btn = document.getElementById("withdrawBtn");
+
+      if (!account) {
+        alert("يرجى إدخال بيانات حساب الاستلام.");
+        return;
+      }
+
+      const currentPts = Number(currentProfile?.points || 0);
+      if (currentPts < MIN_WITHDRAW) {
+        alert(`الحد الأدنى للسحب هو ${MIN_WITHDRAW.toLocaleString()} نقطة.`);
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        await addDoc(collection(db, "withdrawals"), {
+          uid: currentUser.uid,
+          email: currentUser.email,
+          method,
+          account,
+          points: MIN_WITHDRAW,
+          status: "قيد المراجعة",
+          createdAt: serverTimestamp()
+        });
+
+        await updateDoc(doc(db, "users", currentUser.uid), {
+          points: increment(-MIN_WITHDRAW)
+        });
+
+        document.getElementById("withdrawAccount").value = "";
+        await refreshUserData(currentUser);
+        alert("تم إرسال طلب السحب بنجاح!");
+      } catch (e) {
+        alert("تعذر إرسال طلب السحب: " + (e.message || ""));
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      window.swIsLoggedIn = Boolean(user);
+      updateOfferwallUI(user);
+
+      if (user) {
+        await refreshUserData(user);
+      } else {
+        setGuestState();
+      }
+    });
+  </script>
+</body>
+</html>
