@@ -119,7 +119,7 @@
         <h3 style="margin-top:0;">الاستطلاعات المتاحة</h3>
         <div class="survey-area" id="offerwall-container">
           <p id="offerwall-status"><strong>جاري تجهيز بوابة الاستطلاعات...</strong></p>
-          <p style="font-size:13px;">يتم ربط الاستطلاعات عبر مزودين معتمدين مثل CPX Research بعد التحقق من الحساب.</p>
+          <p style="font-size:13px;">يتم ربط الاستطلاعات عبر مزودين معتمدين مثل TimeWall وCPX Research بعد التحقق من الحساب.</p>
           <a id="offerwall-link" class="btn offerwall-btn" href="#" target="_blank" rel="noopener noreferrer">فتح الاستطلاعات</a>
         </div>
         <p class="notice-muted">ملاحظة: تُحتسب النقاط فقط بعد تأكيد الإكمال من الشبكة الشريكة.</p>
@@ -362,7 +362,7 @@
 
     const MIN_WITHDRAW = 10000;
     const REF_COMMISSION = 0.10;
-    const OFFERWALL_BASE_URL = "";
+    const OFFERWALL_BASE_URL = "https://timewall.io/users/login?oid=8a1d3553ec6c8320";
 
     let currentUser = null;
     let currentProfile = null;
@@ -373,7 +373,7 @@
     function buildOfferwallUrl(baseUrl, uid) {
       if (!baseUrl || !uid) return null;
       const separator = baseUrl.includes("?") ? "&" : "?";
-      return `${baseUrl}${separator}user_id=${encodeURIComponent(uid)}`;
+      return `${baseUrl}${separator}uid=${encodeURIComponent(uid)}`;
     }
 
     function updateOfferwallUI(user) {
@@ -394,7 +394,7 @@
         return;
       }
 
-      statusEl.innerHTML = "<strong>حسابك جاهز ومربوط تلقائياً.</strong>";
+      statusEl.innerHTML = "<strong>حسابك جاهز ومربوط تلقائياً بـ TimeWall.</strong>";
       linkEl.href = finalUrl;
       linkEl.style.display = "inline-block";
     }
