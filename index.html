@@ -38,14 +38,7 @@
     .form-label { display: block; font-size: 13px; font-weight: bold; color: #475569; margin: 12px 0 6px; }
 
     /* تنسيق بطاقات الألعاب والإعلانات */
-    .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
-    .game-card, .ad-box { border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; text-align: center; background: #f8fafc; }
-    .game-icon { font-size: 32px; margin-bottom: 8px; }
-    .game-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; color: #0f172a; }
-    .game-note { font-size: 12px; color: #64748b; margin-bottom: 10px; }
-    .game-btn { background: #64748b; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; }
-    .game-btn:hover { background: #475569; }
-    .ad-box { text-align: center; padding: 20px 15px; }
+    .ad-box { border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 15px; text-align: center; background: #f8fafc; }
     .ad-btn { background: #0f766e; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
     .ad-btn:hover { background: #115e59; }
     .notice-muted { font-size: 12px; color: #64748b; margin-top: 8px; }
@@ -122,39 +115,30 @@
         <h3 style="margin-top:0;">الاستطلاعات المتاحة</h3>
         <div class="survey-area" id="offerwall-container">
           <p id="offerwall-status"><strong>جاري تجهيز بوابة الاستطلاعات...</strong></p>
-          <p style="font-size:13px;">يتم ربط الاستطلاعات عبر مزودين معتمدين مثل TimeWall وMyLead وCPX Research بعد التحقق من الحساب.</p>
+          <p style="font-size:13px;">يتم ربط الاستطلاعات عبر مزودين معتمدين مثل TimeWall وCPX Research بعد التحقق من الحساب.</p>
           <div class="offerwall-actions">
             <a id="offerwall-link" class="btn offerwall-btn" href="#" target="_blank" rel="noopener noreferrer">فتح TimeWall</a>
-            <a id="mylead-link" class="btn btn-secondary offerwall-btn" href="#" target="_blank" rel="noopener noreferrer">فتح MyLead</a>
           </div>
         </div>
         <p class="notice-muted">ملاحظة: تُحتسب النقاط فقط بعد تأكيد الإكمال من الشبكة الشريكة.</p>
       </div>
     </div>
 
-    <!-- ================= الصفحة 2: الألعاب ================= -->
+    <!-- ================= الصفحة 2: الألعاب (MyLead) ================= -->
     <div id="section-games" style="display: none;">
       <div class="card">
-        <h3 style="margin-top:0; color:#0f172a;">🎮 قسم الألعاب</h3>
+        <h3 style="margin-top:0; color:#0f172a;">🎮 قسم الألعاب والعروض</h3>
         <p style="font-size:14px; color:#475569; margin-top:0;">
-          هذا القسم قيد التطوير ولا يتم ربطه بأي مكافآت حتى اعتماد مزود ألعاب رسمي.
+          أكمل مهام الألعاب والتطبيقات عبر شريكنا المعتمد <strong>MyLead</strong> واكسب النقاط تلقائياً.
         </p>
 
-        <div class="games-grid" id="games-list">
-          <div class="game-card">
-            <div class="game-icon">🎮</div>
-            <div class="game-title">شريك ألعاب 1</div>
-            <div class="game-note">بانتظار الاعتماد</div>
-            <button type="button" class="game-btn" disabled>غير متاح حالياً</button>
-          </div>
-
-          <div class="game-card">
-            <div class="game-icon">🕹️</div>
-            <div class="game-title">شريك ألعاب 2</div>
-            <div class="game-note">بانتظار الاعتماد</div>
-            <button type="button" class="game-btn" disabled>غير متاح حالياً</button>
+        <div class="survey-area" id="mylead-container">
+          <p id="mylead-status"><strong>سجّل الدخول أولاً لفتح عروض الألعاب وربط حسابك.</strong></p>
+          <div class="offerwall-actions">
+            <a id="mylead-link" class="btn btn-secondary offerwall-btn" href="#" target="_blank" rel="noopener noreferrer">فتح ألعاب MyLead</a>
           </div>
         </div>
+        <p class="notice-muted">ملاحظة: تُحتسب النقاط فقط بعد تأكيد الإكمال من شبكة MyLead.</p>
       </div>
     </div>
 
@@ -369,7 +353,6 @@
     const MIN_WITHDRAW = 10000;
     const REF_COMMISSION = 0.10;
     const OFFERWALL_BASE_URL = "https://timewall.io/users/login?oid=8a1d3553ec6c8320";
-    // ضع هنا رابط الحملة أو الـ Offerwall الخاص بك من MyLead (إن وُجد)
     const MYLEAD_OFFERWALL_BASE_URL = "https://reward-me.eu/d885f4c2-02a8-11f2-bf15-8a5fb7be40ea";
 
     let currentUser = null;
@@ -387,41 +370,41 @@
     function updateOfferwallUI(user) {
       const statusEl = document.getElementById("offerwall-status");
       const timewallLinkEl = document.getElementById("offerwall-link");
+      const myleadStatusEl = document.getElementById("mylead-status");
       const myleadLinkEl = document.getElementById("mylead-link");
-      if (!statusEl || !timewallLinkEl || !myleadLinkEl) return;
 
       if (!user) {
-        statusEl.innerHTML = "<strong>سجّل الدخول بحسابك أولاً لربط نقاطك ومعرّف حسابك.</strong>";
-        timewallLinkEl.style.display = "none";
-        myleadLinkEl.style.display = "none";
+        if (statusEl) statusEl.innerHTML = "<strong>سجّل الدخول بحسابك أولاً لربط نقاطك ومعرّف حسابك.</strong>";
+        if (timewallLinkEl) timewallLinkEl.style.display = "none";
+        if (myleadStatusEl) myleadStatusEl.innerHTML = "<strong>سجّل الدخول أولاً لفتح عروض الألعاب وربط حسابك.</strong>";
+        if (myleadLinkEl) myleadLinkEl.style.display = "none";
         return;
       }
 
       const timewallUrl = buildProviderUrl(OFFERWALL_BASE_URL, user.uid, "uid");
       const myleadUrl = buildProviderUrl(MYLEAD_OFFERWALL_BASE_URL, user.uid, "player_id");
 
-      if (timewallUrl) {
-        timewallLinkEl.href = timewallUrl;
-        timewallLinkEl.style.display = "inline-block";
-      } else {
-        timewallLinkEl.style.display = "none";
+      if (timewallLinkEl) {
+        if (timewallUrl) {
+          timewallLinkEl.href = timewallUrl;
+          timewallLinkEl.style.display = "inline-block";
+          if (statusEl) statusEl.innerHTML = "<strong>حسابك جاهز ومربوط تلقائياً بـ TimeWall.</strong>";
+        } else {
+          timewallLinkEl.style.display = "none";
+          if (statusEl) statusEl.innerHTML = "<strong>تم ربط حسابك بنجاح، وسيظهر رابط الاستطلاعات هنا فور تفعيل الشبكة.</strong>";
+        }
       }
 
-      if (myleadUrl) {
-        myleadLinkEl.href = myleadUrl;
-        myleadLinkEl.style.display = "inline-block";
-      } else {
-        myleadLinkEl.style.display = "none";
+      if (myleadLinkEl) {
+        if (myleadUrl) {
+          myleadLinkEl.href = myleadUrl;
+          myleadLinkEl.style.display = "inline-block";
+          if (myleadStatusEl) myleadStatusEl.innerHTML = "<strong>حسابك جاهز ومربوط تلقائياً بألعاب MyLead.</strong>";
+        } else {
+          myleadLinkEl.style.display = "none";
+          if (myleadStatusEl) myleadStatusEl.innerHTML = "<strong>بانتظار تفعيل رابط ألعاب MyLead.</strong>";
+        }
       }
-
-      if (!timewallUrl && !myleadUrl) {
-        statusEl.innerHTML = "<strong>تم ربط حسابك بنجاح، وسيظهر رابط الاستطلاعات هنا فور تفعيل الشبكة.</strong>";
-        return;
-      }
-
-      statusEl.innerHTML = myleadUrl
-        ? "<strong>حسابك جاهز ومربوط تلقائياً بـ TimeWall وMyLead.</strong>"
-        : "<strong>حسابك جاهز ومربوط تلقائياً بـ TimeWall (بانتظار رابط حملة MyLead).</strong>";
     }
 
     window.swLogout = async function() {
