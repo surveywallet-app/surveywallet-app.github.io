@@ -59,6 +59,7 @@
     .auth-switch { display: flex; gap: 8px; margin-bottom: 14px; }
     .auth-switch button { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: bold; cursor: pointer; color: #475569; }
     .auth-switch button.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .link-btn { background: none; border: none; color: #1d4ed8; font-size: 13px; font-weight: bold; cursor: pointer; padding: 0; text-decoration: underline; }
     .msg-error { color: #dc2626; font-size: 13px; margin-top: 10px; min-height: 18px; line-height: 1.5; }
     .msg-ok { color: #0f766e; font-size: 13px; margin-top: 10px; min-height: 18px; line-height: 1.5; }
     .withdraw-row { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-top: 8px; background: #f8fafc; font-size: 13px; }
@@ -94,6 +95,10 @@
 
         <label class="form-label" for="authPasswordInput">كلمة المرور</label>
         <input type="password" id="authPasswordInput" class="form-input" placeholder="6 أحرف أو أكثر" autocomplete="current-password">
+
+        <div style="text-align:left; margin-top:6px;">
+          <button type="button" class="link-btn" id="resetPassBtn" onclick="window.swResetPassword()">نسيت كلمة المرور؟</button>
+        </div>
 
         <button type="button" class="btn" id="authSubmitBtn" onclick="submitAuthForm()">دخول</button>
         <div class="msg-error" id="authErrorMsg"></div>
@@ -259,14 +264,18 @@
       document.getElementById("authModeLogin").className = (mode === "login") ? "active" : "";
       document.getElementById("authModeRegister").className = (mode === "register") ? "active" : "";
       document.getElementById("authSubmitBtn").textContent = (mode === "login") ? "دخول" : "إنشاء حساب";
-      document.getElementById("authErrorMsg").textContent = "";
+      var errEl = document.getElementById("authErrorMsg");
+      errEl.className = "msg-error";
+      errEl.textContent = "";
     }
 
     function submitAuthForm() {
       if (typeof window.swSubmitAuth === "function") {
         window.swSubmitAuth(authMode);
       } else {
-        document.getElementById("authErrorMsg").textContent = "جاري تحميل خدمة الحسابات...";
+        var errEl = document.getElementById("authErrorMsg");
+        errEl.className = "msg-error";
+        errEl.textContent = "جاري تحميل خدمة الحسابات...";
       }
     }
 
@@ -301,6 +310,7 @@
       signInWithEmailAndPassword,
       signOut,
       sendEmailVerification,
+      sendPasswordResetEmail,
       reload,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
@@ -348,6 +358,30 @@
     function isGmailAddress(email) {
       const normalized = String(email || "").trim().toLowerCase();
       return /^[a-z0-9._%+-]+@(gmail\.com|googlemail\.com)$/.test(normalized);
+    }
+
+    function formatAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/email-already-in-use") {
+        return "هذا البريد مسجّل مسبقاً؛ انتقل إلى تبويب «تسجيل الدخول».";
+      }
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+      }
+      if (code === "auth/weak-password") {
+        return "كلمة المرور ضعيفة؛ استخدم 6 أحرف أو أكثر.";
+      }
+      if (code === "auth/too-many-requests") {
+        return "تم إرسال طلبات كثيرة؛ انتظر بضع دقائق ثم أعد المحاولة.";
+      }
+      return "تعذر إتمام العملية: " + (err?.message || code);
+    }
+
+    function setAuthMessage(text, isOk = false) {
+      const el = document.getElementById("authErrorMsg");
+      if (!el) return;
+      el.className = isOk ? "msg-ok" : "msg-error";
+      el.textContent = text;
     }
 
     function buildProviderUrl(baseUrl, uid, paramName) {
@@ -420,6 +454,27 @@
       if (typeof unsubscribeWithdrawals === "function") { unsubscribeWithdrawals(); unsubscribeWithdrawals = null; }
     }
 
+    window.swResetPassword = async function() {
+      const email = (document.getElementById("authEmailInput").value || "").trim().toLowerCase();
+      const btn = document.getElementById("resetPassBtn");
+
+      if (!isGmailAddress(email)) {
+        setAuthMessage("اكتب بريد Gmail صحيح أولاً ثم اضغط نسيت كلمة المرور.");
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      setAuthMessage("جاري إرسال رابط إعادة التعيين...", true);
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setAuthMessage("تم إرسال رابط إعادة تعيين كلمة المرور إلى Gmail (تفقد الوارد أو Spam).", true);
+      } catch (e) {
+        setAuthMessage(formatAuthError(e));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
     window.swResendVerification = async function() {
       const user = auth.currentUser || currentUser;
       if (!user || verifyBusy) return;
@@ -429,10 +484,7 @@
         await sendEmailVerification(user);
         setVerifyMsg("تم إرسال رابط التحقق. تفقد البريد الوارد أو Spam.");
       } catch (e) {
-        const msg = e?.code === "auth/too-many-requests"
-          ? "تم إرسال رسائل كثيرة؛ انتظر قليلاً ثم أعد المحاولة."
-          : ("تعذر الإرسال: " + (e?.message || e?.code || ""));
-        setVerifyMsg(msg, true);
+        setVerifyMsg(formatAuthError(e), true);
       } finally {
         verifyBusy = false;
       }
@@ -454,7 +506,7 @@
           setVerifyMsg("البريد لم يُفعّل بعد. اضغط على الرابط في Gmail أو Spam ثم حدّث.", true);
         }
       } catch (e) {
-        if (!silent) setVerifyMsg("تعذر التحديث: " + (e?.message || e?.code || ""), true);
+        if (!silent) setVerifyMsg(formatAuthError(e), true);
       } finally {
         verifyBusy = false;
       }
@@ -475,16 +527,15 @@
     window.swSubmitAuth = async function(mode) {
       const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
       const password = document.getElementById("authPasswordInput").value;
-      const errEl = document.getElementById("authErrorMsg");
       const btn = document.getElementById("authSubmitBtn");
 
-      errEl.textContent = "";
+      setAuthMessage("");
       if (!isGmailAddress(email)) {
-        errEl.textContent = "يُسمح فقط بحسابات Gmail الحقيقية (example@gmail.com).";
+        setAuthMessage("يُسمح فقط بحسابات Gmail الحقيقية (example@gmail.com).");
         return;
       }
       if (!password) {
-        errEl.textContent = "يرجى إدخال كلمة المرور.";
+        setAuthMessage("يرجى إدخال كلمة المرور.");
         return;
       }
 
@@ -519,7 +570,7 @@
           await signInWithEmailAndPassword(auth, email, password);
         }
       } catch (e) {
-        errEl.textContent = "تعذر إتمام العملية: " + (e?.message || e?.code || "");
+        setAuthMessage(formatAuthError(e));
       } finally {
         btn.disabled = false;
       }
@@ -622,7 +673,7 @@
 
       if (user && !isGmailAddress(user.email)) {
         await signOut(auth);
-        document.getElementById("authErrorMsg").textContent = "يُسمح فقط بحسابات Gmail.";
+        setAuthMessage("يُسمح فقط بحسابات Gmail.");
         setGateState(null);
         return;
       }
