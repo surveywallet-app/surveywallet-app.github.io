@@ -25,9 +25,12 @@
     .points { font-size: 28px; font-weight: bold; color: #1d4ed8; }
     .btn { background: #1d4ed8; color: #fff; border: none; padding: 12px 20px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 12px; }
     .btn:hover { background: #1e40af; }
+    .btn-secondary { background: #0f766e; }
+    .btn-secondary:hover { background: #115e59; }
     .btn-sm { background: #0f172a; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 6px; }
     .survey-area { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 30px 15px; text-align: center; color: #64748b; }
-    .offerwall-btn { display: none; margin-top: 12px; text-decoration: none; width: auto; padding: 10px 18px; }
+    .offerwall-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+    .offerwall-btn { display: none; text-decoration: none; width: auto; padding: 10px 18px; margin-top: 0; }
     .ref-box { display: flex; gap: 8px; margin-top: 10px; }
     .ref-input, .form-input { flex: 1; width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; color: #334155; font-size: 14px; }
     .ref-input { direction: ltr; }
@@ -119,8 +122,11 @@
         <h3 style="margin-top:0;">الاستطلاعات المتاحة</h3>
         <div class="survey-area" id="offerwall-container">
           <p id="offerwall-status"><strong>جاري تجهيز بوابة الاستطلاعات...</strong></p>
-          <p style="font-size:13px;">يتم ربط الاستطلاعات عبر مزودين معتمدين مثل TimeWall وCPX Research بعد التحقق من الحساب.</p>
-          <a id="offerwall-link" class="btn offerwall-btn" href="#" target="_blank" rel="noopener noreferrer">فتح الاستطلاعات</a>
+          <p style="font-size:13px;">يتم ربط الاستطلاعات عبر مزودين معتمدين مثل TimeWall وMyLead وCPX Research بعد التحقق من الحساب.</p>
+          <div class="offerwall-actions">
+            <a id="offerwall-link" class="btn offerwall-btn" href="#" target="_blank" rel="noopener noreferrer">فتح TimeWall</a>
+            <a id="mylead-link" class="btn btn-secondary offerwall-btn" href="#" target="_blank" rel="noopener noreferrer">فتح MyLead</a>
+          </div>
         </div>
         <p class="notice-muted">ملاحظة: تُحتسب النقاط فقط بعد تأكيد الإكمال من الشبكة الشريكة.</p>
       </div>
@@ -363,6 +369,8 @@
     const MIN_WITHDRAW = 10000;
     const REF_COMMISSION = 0.10;
     const OFFERWALL_BASE_URL = "https://timewall.io/users/login?oid=8a1d3553ec6c8320";
+    // ضع هنا رابط الحملة أو الـ Offerwall الخاص بك من MyLead (إن وُجد)
+    const MYLEAD_OFFERWALL_BASE_URL = "";
 
     let currentUser = null;
     let currentProfile = null;
@@ -370,33 +378,50 @@
     const urlParams = new URLSearchParams(window.location.search);
     const refFromUrl = (urlParams.get("ref") || "").trim();
 
-    function buildOfferwallUrl(baseUrl, uid) {
+    function buildProviderUrl(baseUrl, uid, paramName) {
       if (!baseUrl || !uid) return null;
       const separator = baseUrl.includes("?") ? "&" : "?";
-      return `${baseUrl}${separator}uid=${encodeURIComponent(uid)}`;
+      return `${baseUrl}${separator}${paramName}=${encodeURIComponent(uid)}`;
     }
 
     function updateOfferwallUI(user) {
       const statusEl = document.getElementById("offerwall-status");
-      const linkEl = document.getElementById("offerwall-link");
-      if (!statusEl || !linkEl) return;
+      const timewallLinkEl = document.getElementById("offerwall-link");
+      const myleadLinkEl = document.getElementById("mylead-link");
+      if (!statusEl || !timewallLinkEl || !myleadLinkEl) return;
 
       if (!user) {
         statusEl.innerHTML = "<strong>سجّل الدخول بحسابك أولاً لربط نقاطك ومعرّف حسابك.</strong>";
-        linkEl.style.display = "none";
+        timewallLinkEl.style.display = "none";
+        myleadLinkEl.style.display = "none";
         return;
       }
 
-      const finalUrl = buildOfferwallUrl(OFFERWALL_BASE_URL, user.uid);
-      if (!finalUrl) {
+      const timewallUrl = buildProviderUrl(OFFERWALL_BASE_URL, user.uid, "uid");
+      const myleadUrl = buildProviderUrl(MYLEAD_OFFERWALL_BASE_URL, user.uid, "ml_sub1");
+
+      if (timewallUrl) {
+        timewallLinkEl.href = timewallUrl;
+        timewallLinkEl.style.display = "inline-block";
+      } else {
+        timewallLinkEl.style.display = "none";
+      }
+
+      if (myleadUrl) {
+        myleadLinkEl.href = myleadUrl;
+        myleadLinkEl.style.display = "inline-block";
+      } else {
+        myleadLinkEl.style.display = "none";
+      }
+
+      if (!timewallUrl && !myleadUrl) {
         statusEl.innerHTML = "<strong>تم ربط حسابك بنجاح، وسيظهر رابط الاستطلاعات هنا فور تفعيل الشبكة.</strong>";
-        linkEl.style.display = "none";
         return;
       }
 
-      statusEl.innerHTML = "<strong>حسابك جاهز ومربوط تلقائياً بـ TimeWall.</strong>";
-      linkEl.href = finalUrl;
-      linkEl.style.display = "inline-block";
+      statusEl.innerHTML = myleadUrl
+        ? "<strong>حسابك جاهز ومربوط تلقائياً بـ TimeWall وMyLead.</strong>"
+        : "<strong>حسابك جاهز ومربوط تلقائياً بـ TimeWall (بانتظار رابط حملة MyLead).</strong>";
     }
 
     window.swLogout = async function() {
