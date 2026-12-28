@@ -52,6 +52,7 @@
     .auth-switch button.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
     .auth-error { color: #dc2626; font-size: 13px; margin-top: 8px; min-height: 18px; }
     .withdraw-row { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-top: 8px; background: #f8fafc; font-size: 13px; }
+    .verify-inline-btn { border: none; background: none; color: #1d4ed8; font-weight: bold; cursor: pointer; padding: 0; text-decoration: underline; }
 
     /* شريط التنقل السفلي */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; border-top: 1px solid #e2e8f0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1000; }
@@ -320,6 +321,8 @@
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
       signOut,
+      sendEmailVerification,
+      reload,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
     import {
@@ -368,6 +371,20 @@
       return `${baseUrl}${separator}${paramName}=${encodeURIComponent(uid)}`;
     }
 
+    function updateVerificationBanner(user) {
+      const statusEl = document.getElementById("accountStatusText");
+      if (!statusEl || !user) return;
+
+      if (user.emailVerified) {
+        statusEl.innerHTML = `${user.email} <span style="color:#16a34a; font-weight:bold;">(مفعّل)</span>`;
+      } else {
+        statusEl.innerHTML =
+          `${user.email} <span style="color:#dc2626; font-weight:bold;">(غير مفعّل)</span> — ` +
+          `<button type="button" class="verify-inline-btn" onclick="window.swResendVerification()">إعادة إرسال</button> | ` +
+          `<button type="button" class="verify-inline-btn" style="color:#0f766e;" onclick="window.swRefreshVerification()">تحديث</button>`;
+      }
+    }
+
     function updateOfferwallUI(user) {
       const statusEl = document.getElementById("offerwall-status");
       const timewallLinkEl = document.getElementById("offerwall-link");
@@ -378,6 +395,14 @@
         if (statusEl) statusEl.innerHTML = "<strong>سجّل الدخول بحسابك أولاً لربط نقاطك ومعرّف حسابك.</strong>";
         if (timewallLinkEl) timewallLinkEl.style.display = "none";
         if (myleadStatusEl) myleadStatusEl.innerHTML = "<strong>سجّل الدخول أولاً لفتح عروض الألعاب وربط حسابك.</strong>";
+        if (myleadLinkEl) myleadLinkEl.style.display = "none";
+        return;
+      }
+
+      if (!user.emailVerified) {
+        if (statusEl) statusEl.innerHTML = "<strong>يرجى تفعيل بريدك الإلكتروني أولاً لفتح TimeWall وربط نقاطك.</strong>";
+        if (timewallLinkEl) timewallLinkEl.style.display = "none";
+        if (myleadStatusEl) myleadStatusEl.innerHTML = "<strong>يرجى تفعيل بريدك الإلكتروني أولاً لفتح ألعاب MyLead.</strong>";
         if (myleadLinkEl) myleadLinkEl.style.display = "none";
         return;
       }
@@ -418,6 +443,29 @@
         unsubscribeWithdrawals = null;
       }
     }
+
+    window.swResendVerification = async function() {
+      if (!auth.currentUser) return;
+      try {
+        await sendEmailVerification(auth.currentUser);
+        alert("تم إرسال رابط التحقق إلى بريدك الإلكتروني. تفقد صندوق الوارد أو الرسائل غير المرغوب فيها (Spam).");
+      } catch (e) {
+        alert("تعذر إرسال رابط التحقق: " + (e.message || ""));
+      }
+    };
+
+    window.swRefreshVerification = async function() {
+      if (!auth.currentUser) return;
+      await reload(auth.currentUser);
+      currentUser = auth.currentUser;
+      updateVerificationBanner(currentUser);
+      updateOfferwallUI(currentUser);
+      if (currentUser.emailVerified) {
+        alert("تم تأكيد بريدك الإلكتروني بنجاح!");
+      } else {
+        alert("البريد لم يُفعّل بعد. اضغط على الرابط المرسل إلى إيميلك ثم أعد التحديث.");
+      }
+    };
 
     window.swLogout = async function() {
       stopRealtimeListeners();
@@ -461,6 +509,9 @@
               });
             }
           }
+
+          await sendEmailVerification(cred.user);
+          alert("تم إنشاء الحساب! أرسلنا رابط تحقق إلى بريدك الإلكتروني؛ يرجى تفعيله قبل فتح العروض أو طلب السحب.");
         } else {
           await signInWithEmailAndPassword(auth, email, password);
         }
@@ -523,7 +574,7 @@
         const refEarnings = Number(currentProfile.referralEarnings || 0);
 
         document.getElementById("balancePointsText").textContent = `${pts.toLocaleString()} نقطة`;
-        document.getElementById("accountStatusText").textContent = user.email;
+        updateVerificationBanner(user);
         document.getElementById("accountBtn").textContent = "تسجيل الخروج";
         document.getElementById("refLink").value = `https://surveywallet-app.com/?ref=${user.uid}`;
         document.getElementById("referralStatsText").textContent =
@@ -559,6 +610,11 @@
     window.swSubmitWithdraw = async function() {
       if (!currentUser) {
         document.getElementById("authModal").style.display = "flex";
+        return;
+      }
+
+      if (!currentUser.emailVerified) {
+        alert("يجب تفعيل بريدك الإلكتروني أولاً قبل إرسال طلب السحب.");
         return;
       }
 
@@ -608,6 +664,7 @@
       updateOfferwallUI(user);
 
       if (user) {
+        updateVerificationBanner(user);
         await subscribeUserData(user);
       } else {
         stopRealtimeListeners();
