@@ -108,7 +108,7 @@
       <div id="gateVerifyView" style="display:none;">
         <h2 class="gate-title">فعّل بريدك الإلكتروني لفتح التطبيق</h2>
         <p class="gate-sub">
-          أرسلنا رابط تحقق إلى <strong id="pendingEmailText"></strong>. افتح صندوق الوارد أو مجلد <strong>Spam</strong> واضغط الرابط، ثم اضغط تحديث.
+          أرسلنا رابط تحقق إلى <strong id="pendingEmailText"></strong>. افتح صندوق الوارد أو <strong>مجلد الرسائل غير المرغوب فيها (Spam)</strong> في Gmail واضغط الرابط، ثم اضغط تحديث.
         </p>
 
         <button type="button" class="btn btn-secondary" id="gateRefreshBtn" onclick="window.swRefreshVerification(false)">
@@ -467,7 +467,7 @@
       setAuthMessage("جاري إرسال رابط إعادة التعيين...", true);
       try {
         await sendPasswordResetEmail(auth, email);
-        setAuthMessage("تم إرسال رابط إعادة تعيين كلمة المرور إلى Gmail (تفقد الوارد أو Spam).", true);
+        setAuthMessage("تم إرسال رابط إعادة تعيين كلمة المرور. افتح صندوق الوارد أو مجلد الرسائل غير المرغوب فيها (Spam) في Gmail.", true);
       } catch (e) {
         setAuthMessage(formatAuthError(e));
       } finally {
@@ -482,7 +482,7 @@
       setVerifyMsg("جاري إرسال رابط التحقق...");
       try {
         await sendEmailVerification(user);
-        setVerifyMsg("تم إرسال رابط التحقق. تفقد البريد الوارد أو Spam.");
+        setVerifyMsg("تم إرسال رابط التحقق. افتح صندوق الوارد أو مجلد الرسائل غير المرغوب فيها (Spam) في Gmail.");
       } catch (e) {
         setVerifyMsg(formatAuthError(e), true);
       } finally {
@@ -503,7 +503,7 @@
         if (currentUser.emailVerified) {
           await subscribeUserData(currentUser);
         } else if (!silent) {
-          setVerifyMsg("البريد لم يُفعّل بعد. اضغط على الرابط في Gmail أو Spam ثم حدّث.", true);
+          setVerifyMsg("البريد لم يُفعّل بعد. افتح مجلد الرسائل غير المرغوب فيها (Spam) في Gmail واضغط الرابط ثم حدّث.", true);
         }
       } catch (e) {
         if (!silent) setVerifyMsg(formatAuthError(e), true);
@@ -565,7 +565,7 @@
 
           await sendEmailVerification(cred.user);
           setGateState(cred.user);
-          setVerifyMsg("تم إرسال رابط التحقق إلى Gmail. فعّله ثم اضغط تحديث.");
+          setVerifyMsg("تم إرسال رابط التحقق. افتح صندوق الوارد أو مجلد الرسائل غير المرغوب فيها (Spam) في Gmail ثم اضغط تحديث.");
         } else {
           await signInWithEmailAndPassword(auth, email, password);
         }
