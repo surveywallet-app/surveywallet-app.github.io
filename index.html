@@ -370,7 +370,7 @@
     const REF_COMMISSION = 0.10;
     const OFFERWALL_BASE_URL = "https://timewall.io/users/login?oid=8a1d3553ec6c8320";
     // ضع هنا رابط الحملة أو الـ Offerwall الخاص بك من MyLead (إن وُجد)
-    const MYLEAD_OFFERWALL_BASE_URL = "";
+    const MYLEAD_OFFERWALL_BASE_URL = "https://reward-me.eu/d885f4c2-02a8-11f2-bf15-8a5fb7be40ea";
 
     let currentUser = null;
     let currentProfile = null;
@@ -398,7 +398,7 @@
       }
 
       const timewallUrl = buildProviderUrl(OFFERWALL_BASE_URL, user.uid, "uid");
-      const myleadUrl = buildProviderUrl(MYLEAD_OFFERWALL_BASE_URL, user.uid, "ml_sub1");
+      const myleadUrl = buildProviderUrl(MYLEAD_OFFERWALL_BASE_URL, user.uid, "player_id");
 
       if (timewallUrl) {
         timewallLinkEl.href = timewallUrl;
