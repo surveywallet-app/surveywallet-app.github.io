@@ -328,11 +328,11 @@
       getDoc,
       setDoc,
       updateDoc,
+      onSnapshot,
       collection,
       addDoc,
       query,
       where,
-      getDocs,
       increment,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
@@ -351,12 +351,13 @@
     const db = getFirestore(app);
 
     const MIN_WITHDRAW = 10000;
-    const REF_COMMISSION = 0.10;
     const OFFERWALL_BASE_URL = "https://timewall.io/users/login?oid=8a1d3553ec6c8320";
     const MYLEAD_OFFERWALL_BASE_URL = "https://reward-me.eu/d885f4c2-02a8-11f2-bf15-8a5fb7be40ea";
 
     let currentUser = null;
     let currentProfile = null;
+    let unsubscribeUser = null;
+    let unsubscribeWithdrawals = null;
 
     const urlParams = new URLSearchParams(window.location.search);
     const refFromUrl = (urlParams.get("ref") || "").trim();
@@ -407,7 +408,19 @@
       }
     }
 
+    function stopRealtimeListeners() {
+      if (typeof unsubscribeUser === "function") {
+        unsubscribeUser();
+        unsubscribeUser = null;
+      }
+      if (typeof unsubscribeWithdrawals === "function") {
+        unsubscribeWithdrawals();
+        unsubscribeWithdrawals = null;
+      }
+    }
+
     window.swLogout = async function() {
+      stopRealtimeListeners();
       await signOut(auth);
     };
 
@@ -460,31 +473,37 @@
       }
     };
 
-    async function loadWithdrawals(uid) {
+    function renderWithdrawalsSnapshot(snap) {
       const box = document.getElementById("withdrawHistoryBox");
       if (!box) return;
-
-      const q = query(collection(db, "withdrawals"), where("uid", "==", uid));
-      const snap = await getDocs(q);
 
       if (snap.empty) {
         box.innerHTML = `<p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">لا توجد طلبات سحب سابقة حتى الآن.</p>`;
         return;
       }
 
-      let html = "";
+      const rows = [];
       snap.forEach((docSnap) => {
         const d = docSnap.data();
-        html += `<div class="withdraw-row"><strong>${d.method}</strong> — ${Number(d.points || 0).toLocaleString()} نقطة<br><span style="color:#64748b;">الحساب: ${d.account} | الحالة: ${d.status || "قيد المراجعة"}</span></div>`;
+        const ts = d.createdAt?.toMillis ? d.createdAt.toMillis() : 0;
+        rows.push({ ts, d });
       });
+      rows.sort((a, b) => b.ts - a.ts);
+
+      let html = "";
+      for (const { d } of rows) {
+        html += `<div class="withdraw-row"><strong>${d.method}</strong> — ${Number(d.points || 0).toLocaleString()} نقطة<br><span style="color:#64748b;">الحساب: ${d.account} | الحالة: ${d.status || "قيد المراجعة"}</span></div>`;
+      }
       box.innerHTML = html;
     }
 
-    async function refreshUserData(user) {
-      const userDocRef = doc(db, "users", user.uid);
-      let snap = await getDoc(userDocRef);
+    async function subscribeUserData(user) {
+      stopRealtimeListeners();
 
-      if (!snap.exists()) {
+      const userDocRef = doc(db, "users", user.uid);
+      const initialSnap = await getDoc(userDocRef);
+
+      if (!initialSnap.exists()) {
         await setDoc(userDocRef, {
           email: user.email,
           points: 0,
@@ -494,22 +513,25 @@
           referralEarnings: 0,
           createdAt: serverTimestamp()
         });
-        snap = await getDoc(userDocRef);
       }
 
-      currentProfile = snap.data();
-      const pts = Number(currentProfile.points || 0);
-      const refCount = Number(currentProfile.referredCount || 0);
-      const refEarnings = Number(currentProfile.referralEarnings || 0);
+      unsubscribeUser = onSnapshot(userDocRef, (snap) => {
+        if (!snap.exists()) return;
+        currentProfile = snap.data();
+        const pts = Number(currentProfile.points || 0);
+        const refCount = Number(currentProfile.referredCount || 0);
+        const refEarnings = Number(currentProfile.referralEarnings || 0);
 
-      document.getElementById("balancePointsText").textContent = `${pts.toLocaleString()} نقطة`;
-      document.getElementById("accountStatusText").textContent = user.email;
-      document.getElementById("accountBtn").textContent = "تسجيل الخروج";
-      document.getElementById("refLink").value = `https://surveywallet-app.com/?ref=${user.uid}`;
-      document.getElementById("referralStatsText").textContent =
-        `عدد الأصدقاء المدعوين: ${refCount} | أرباح الإحالة (10%): ${refEarnings.toLocaleString()} نقطة`;
+        document.getElementById("balancePointsText").textContent = `${pts.toLocaleString()} نقطة`;
+        document.getElementById("accountStatusText").textContent = user.email;
+        document.getElementById("accountBtn").textContent = "تسجيل الخروج";
+        document.getElementById("refLink").value = `https://surveywallet-app.com/?ref=${user.uid}`;
+        document.getElementById("referralStatsText").textContent =
+          `عدد الأصدقاء المدعوين: ${refCount} | أرباح الإحالة (10%): ${refEarnings.toLocaleString()} نقطة`;
+      });
 
-      await loadWithdrawals(user.uid);
+      const q = query(collection(db, "withdrawals"), where("uid", "==", user.uid));
+      unsubscribeWithdrawals = onSnapshot(q, renderWithdrawalsSnapshot);
     }
 
     function setGuestState() {
@@ -524,29 +546,14 @@
         `<p style="font-size:13px; color:#64748b; margin-bottom:0; text-align:center;">لا توجد طلبات سحب سابقة حتى الآن.</p>`;
     }
 
+    // تُستخدم فقط للاختبار اليدوي من الواجهة (توزيع الإحالة يتم في Workers لتجنب التكرار)
     window.addEarnedPoints = async function(pointsAmount) {
-      const amount = Number(pointsAmount);
+      const amount = Math.round(Number(pointsAmount));
       if (!currentUser || !Number.isFinite(amount) || amount <= 0) return;
 
       await updateDoc(doc(db, "users", currentUser.uid), {
         points: increment(amount)
       });
-
-      if (currentProfile?.referredBy) {
-        const commission = Math.floor(amount * REF_COMMISSION);
-        if (commission > 0) {
-          const refDocRef = doc(db, "users", currentProfile.referredBy);
-          const refSnap = await getDoc(refDocRef);
-          if (refSnap.exists()) {
-            await updateDoc(refDocRef, {
-              points: increment(commission),
-              referralEarnings: increment(commission)
-            });
-          }
-        }
-      }
-
-      await refreshUserData(currentUser);
     };
 
     window.swSubmitWithdraw = async function() {
@@ -587,7 +594,6 @@
         });
 
         document.getElementById("withdrawAccount").value = "";
-        await refreshUserData(currentUser);
         alert("تم إرسال طلب السحب بنجاح!");
       } catch (e) {
         alert("تعذر إرسال طلب السحب: " + (e.message || ""));
@@ -602,8 +608,9 @@
       updateOfferwallUI(user);
 
       if (user) {
-        await refreshUserData(user);
+        await subscribeUserData(user);
       } else {
+        stopRealtimeListeners();
         setGuestState();
       }
     });
