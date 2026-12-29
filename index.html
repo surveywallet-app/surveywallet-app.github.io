@@ -322,7 +322,6 @@
       updateDoc,
       onSnapshot,
       collection,
-      addDoc,
       query,
       where,
       increment,
@@ -343,6 +342,7 @@
     const db = getFirestore(app);
 
     const MIN_WITHDRAW = 10000;
+    const WORKER_API_URL = "https://survey-wallet-api.surveywallet-app.workers.dev";
     const OFFERWALL_BASE_URL = "https://timewall.io/users/login?oid=8a1d3553ec6c8320";
     const MYLEAD_OFFERWALL_BASE_URL = "https://reward-me.eu/d885f4c2-02a8-11f2-bf15-8a5fb7be40ea";
 
@@ -576,6 +576,14 @@
       }
     };
 
+    function formatWithdrawStatus(status) {
+      if (status === "pending_approval") return "بانتظار موافقة الإدارة";
+      if (status === "approved") return "تمت الموافقة والخصم";
+      if (status === "rejected") return "مرفوض";
+      if (status === "insufficient_balance") return "رصيد غير كافٍ";
+      return status || "قيد المراجعة";
+    }
+
     function renderWithdrawalsSnapshot(snap) {
       const box = document.getElementById("withdrawHistoryBox");
       if (!box) return;
@@ -586,12 +594,12 @@
       const rows = [];
       snap.forEach((docSnap) => {
         const d = docSnap.data();
-        const ts = d.createdAt?.toMillis ? d.createdAt.toMillis() : 0;
+        const ts = d.createdAt?.toMillis ? d.createdAt.toMillis() : Date.parse(d.createdAt || 0) || 0;
         rows.push({ ts, d });
       });
       rows.sort((a, b) => b.ts - a.ts);
       box.innerHTML = rows.map(({ d }) =>
-        `<div class="withdraw-row"><strong>${d.method}</strong> — ${Number(d.points || 0).toLocaleString()} نقطة<br><span style="color:#64748b;">الحساب: ${d.account} | الحالة: ${d.status || "قيد المراجعة"}</span></div>`
+        `<div class="withdraw-row"><strong>${d.method}</strong> — ${Number(d.points || 0).toLocaleString()} نقطة<br><span style="color:#64748b;">الحساب: ${d.account} | الحالة: ${formatWithdrawStatus(d.status)}</span></div>`
       ).join("");
     }
 
@@ -648,18 +656,23 @@
 
       btn.disabled = true;
       try {
-        await addDoc(collection(db, "withdrawals"), {
-          uid: currentUser.uid,
-          email: currentUser.email,
-          method,
-          account,
-          points: MIN_WITHDRAW,
-          status: "قيد المراجعة",
-          createdAt: serverTimestamp()
+        const res = await fetch(`${WORKER_API_URL}/requestWithdrawal`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            uid: currentUser.uid,
+            email: currentUser.email || "",
+            method,
+            account
+          })
         });
-        await updateDoc(doc(db, "users", currentUser.uid), { points: increment(-MIN_WITHDRAW) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "تعذر إرسال طلب السحب.");
+        }
+
         document.getElementById("withdrawAccount").value = "";
-        alert("تم إرسال طلب السحب بنجاح!");
+        alert("تم إرسال طلب السحب للمراجعة عبر تليجرام؛ لن تُخصم النقاط إلا بعد الموافقة.");
       } catch (e) {
         alert("تعذر إرسال طلب السحب: " + (e?.message || ""));
       } finally {
