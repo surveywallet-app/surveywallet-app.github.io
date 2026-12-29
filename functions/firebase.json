@@ -1,4 +1,1 @@
-cd ~/surveywallet-app.github.io && cat << 'EOF' > firebase.json
-{"functions":[{"source":"functions","codebase":"default"}]}
-EOF
-firebase use survey-wallet-app
+
